@@ -27,8 +27,8 @@ class CandidaturaRepository:
         candidatura.votos += 1
         pessoa.votou = True
 
-    def obter_candidaturas(self) -> list[Candidatura]:
-        comando = select(Candidatura)
+    def obter_candidaturas(self, skip: int, limit: int) -> list[Candidatura]:
+        comando = select(Candidatura).order_by(Candidatura.votos.desc()).offset(skip).limit(limit)
         return list(self.session.scalars(comando).all())
 
     def contar_votos_na_urna(self, urna_id: int) -> int:

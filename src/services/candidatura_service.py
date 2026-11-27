@@ -53,9 +53,10 @@ class CandidaturaService:
         exigir_cargo_admin(pessoa)
         return self.repository.contar_votos_na_urna(urna_id)
 
-    def ver_todas_candidaturas(self, pessoa: PessoaResponse) -> list[CandidaturaResponse]:
+    def ver_todas_candidaturas(self, pessoa: PessoaResponse, pagina: int, tamanho: int) -> list[CandidaturaResponse]:
         exigir_cargo_admin_ou_responsavel(pessoa)
-        candidaturas = self.repository.obter_candidaturas()
+        skip = (pagina - 1) * tamanho
+        candidaturas = self.repository.obter_candidaturas(skip, tamanho)
         schemas = []
         for candidatura in candidaturas:
             schemas.append(CandidaturaResponse.model_validate(candidatura))
