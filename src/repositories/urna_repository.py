@@ -27,8 +27,8 @@ class UrnaRepository:
         urna = self.obter_urna_por_id(urna_id)
         urna.fechada = True
 
-    def listar_urnas(self) -> list[Urna]:
-        comando = select(Urna).order_by(Urna.localidade)
+    def listar_urnas(self, skip: int, limit: int) -> list[Urna]:
+        comando = select(Urna).order_by(Urna.localidade.desc()).offset(skip).limit(limit)
         return list(self.session.scalars(comando).all())
 
     def update_urna(self, urna_update: UrnaUpdate, urna_id: int) -> Urna:
@@ -64,7 +64,7 @@ class UrnaRepository:
         resultado = self.session.execute(comando).scalar()
         return resultado or 0
 
-    def votos_partidos_por_regiao(self, regiao: str) -> list:
+    def votos_partidos_por_regiao(self, regiao: str, skip: int, limit: int) -> list:
         comando = (
             select(
                 Candidato.partido,
@@ -76,6 +76,8 @@ class UrnaRepository:
             .where(Urna.regiao == regiao)
             .group_by(Candidato.partido)
             .order_by(func.sum(Candidatura.votos).desc())
+            .offset(skip)
+            .limit(limit)
         )
         return list(self.session.execute(comando).all())
 
@@ -94,7 +96,7 @@ class UrnaRepository:
         )
         return self.session.execute(comando).one_or_none()
 
-    def votos_partidos_nas_regioes(self) -> list:
+    def votos_partidos_nas_regioes(self, skip: int, limit: int) -> list:
         comando = (
             select(
                 Urna.regiao,
@@ -106,5 +108,7 @@ class UrnaRepository:
             .join(Urna, Candidatura.urna_id == Urna.id)
             .group_by(Urna.regiao, Candidato.partido)
             .order_by(Urna.regiao.asc(), func.sum(Candidatura.votos).desc())
+            .offset(skip)
+            .limit(limit)
         )
         return list(self.session.execute(comando).all())

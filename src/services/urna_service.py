@@ -8,7 +8,7 @@ from repositories.urna_repository import UrnaRepository
 from schemas.candidatura_schema import CandidaturaCreate
 from schemas.pessoa_schema import PessoaResponse
 from schemas.urna_schema import UrnaCreate, UrnaResponse, UrnaUpdate
-from services.permissoes import exigir_cargo_responsavel, exigir_cargo_admin, exigir_responsavel_admin_e_da_urna
+from services.permissoes import exigir_cargo_admin, exigir_responsavel_admin_e_da_urna
 
 
 class UrnaService:
@@ -19,7 +19,7 @@ class UrnaService:
         self.candidatos_repository = candidatos_repository
         self.pessoas_repository = pessoas_repository
 
-    def criar_urna(self, pessoa: PessoaResponse, urna: UrnaCreate) -> UrnaResponse:
+    def criar_urna(self, pessoa: PessoaResponse, urna: UrnaCreate, pagina: int, tamanho: int) -> UrnaResponse:
         exigir_cargo_admin(pessoa)
         try:
             if self.repository.obter_urna_por_localidade(urna.localidade):
@@ -27,7 +27,8 @@ class UrnaService:
             model = self.repository.adicionar_urna(urna)
             self.session.flush()
 
-            for candidato in self.candidatos_repository.listar_candidatos():
+            skip = (pagina - 1) * tamanho
+            for candidato in self.candidatos_repository.listar_candidatos(skip, tamanho):
                 self.candidatura_repository.adicionar_candidatura(
                     CandidaturaCreate(urna_id=model.id, candidato_id=candidato.id),
                 )
@@ -55,9 +56,10 @@ class UrnaService:
             self.session.rollback()
             raise
 
-    def mostrar_todas_urnas(self) -> list[UrnaResponse]:
+    def mostrar_todas_urnas(self, pagina: int, tamanho: int) -> list[UrnaResponse]:
         urnas_response = []
-        urnas = self.repository.listar_urnas()
+        skip = (pagina - 1) * tamanho
+        urnas = self.repository.listar_urnas(skip, tamanho)
         for urna in urnas:
             schema = UrnaResponse.model_validate(urna)
             urnas_response.append(schema)
@@ -170,20 +172,23 @@ class UrnaService:
 
         return dicionario_final
 
-    def votos_partidos_numa_regiao(self, pessoa: PessoaResponse, regiao: str) -> list:
+    def votos_partidos_numa_regiao(self, pessoa: PessoaResponse, regiao: str, pagina: int, tamanho: int) -> list:
         exigir_cargo_admin(pessoa)
-        return self.repository.votos_partidos_por_regiao(regiao)
+        skip = (pagina - 1) * tamanho
+        return self.repository.votos_partidos_por_regiao(regiao, skip, tamanho)
 
     def votos_partido_especifico_numa_regiao(self, pessoa: PessoaResponse, regiao: str, partido: str):
         exigir_cargo_admin(pessoa)
         return self.repository.votos_partido_especifico_por_regiao(regiao, partido)
 
-    def votos_partidos_regioes(self, pessoa: PessoaResponse) -> list:
+    def votos_partidos_regioes(self, pessoa: PessoaResponse, pagina: int, tamanho: int) -> list:
         exigir_cargo_admin(pessoa)
-        return self.repository.votos_partidos_nas_regioes()
+        skip = (pagina - 1) * tamanho
+        return self.repository.votos_partidos_nas_regioes(skip, tamanho)
 
-    def percentagem_votos_partido_por_regiao_especifica(self, pessoa: PessoaResponse, regiao: str) -> dict:
-        linhas = self.votos_partidos_numa_regiao(pessoa, regiao)
+    def percentagem_votos_partido_por_regiao_especifica(self, pessoa: PessoaResponse, regiao: str, pagina: int, tamanho: int) -> dict:
+        skip = (pagina - 1) * tamanho
+        linhas = self.votos_partidos_numa_regiao(pessoa, regiao, skip, tamanho)
 
         totais: dict[str,int] = {}
         for partido, votos in linhas:
