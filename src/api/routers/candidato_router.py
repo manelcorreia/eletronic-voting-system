@@ -1,4 +1,6 @@
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Query
 from starlette.status import HTTP_201_CREATED, HTTP_200_OK, HTTP_204_NO_CONTENT
 
 from api.dependencies import CandidatoServiceDep
@@ -17,8 +19,12 @@ def numero_votos_x_candidato(candidato_nome: str, service: CandidatoServiceDep) 
     return service.contar_votos_candidato(candidato_nome)
 
 @router.get("/lista_candidatos", response_model=list[CandidatoResponse], status_code=HTTP_200_OK)
-def lista_candidatos(service: CandidatoServiceDep) -> list[CandidatoResponse]:
-    return service.listar_candidatos()
+def lista_candidatos(
+        service: CandidatoServiceDep,
+        pagina: Annotated[int, Query(ge=1)] = 1,
+        tamanho: Annotated[int, Query(ge=1, le=20)] = 10,
+) -> list[CandidatoResponse]:
+    return service.listar_candidatos(pagina, tamanho)
 
 @router.patch("/update/candidato/{candidato_id}", response_model=CandidatoResponse, status_code=HTTP_200_OK)
 def editar_candidato(pessoa: PessoaResponse, candidato_update: CandidatoUpdate, candidato_id: int, service: CandidatoServiceDep) -> CandidatoResponse:

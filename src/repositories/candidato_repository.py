@@ -25,8 +25,8 @@ class CandidatoRepository:
         candidato = self.obter_por_nome(nome)
         return candidato.total_votos
 
-    def listar_candidatos(self) -> list[Candidato]:
-        comando = select(Candidato).order_by(Candidato.nome)
+    def listar_candidatos(self, skip: int, limit: int) -> list[Candidato]:
+        comando = select(Candidato).order_by(Candidato.nome).offset(skip).limit(limit)
         return list(self.session.scalars(comando).all())
 
     def dar_update(self, candidato_update: CandidatoUpdate, candidato_id: int) -> Candidato:

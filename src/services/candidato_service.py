@@ -46,9 +46,10 @@ class CandidatoService:
             raise CandidatoNaoEncontrado("Candidato com esse nome não existe")
         return self.repository.total_votos_candidato(candidato_nome)
 
-    def listar_candidatos(self) -> list[CandidatoResponse]:
+    def listar_candidatos(self, pagina: int, tamanho: int) -> list[CandidatoResponse]:
         lista_candidatos = []
-        candidatos = self.repository.listar_candidatos()
+        skip = (pagina - 1 ) * tamanho
+        candidatos = self.repository.listar_candidatos(skip, tamanho)
         for candidato in candidatos:
             schema = CandidatoResponse.model_validate(candidato)
             lista_candidatos.append(schema)
