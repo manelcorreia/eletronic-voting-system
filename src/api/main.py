@@ -20,55 +20,55 @@ app.include_router(candidato_router)
 app.include_router(pessoa_router)
 
 @app.exception_handler(UrnaFechada)
-def urna_esta_fechada(request: Request, exc: UrnaFechada):
+async def urna_esta_fechada(request: Request, exc: UrnaFechada):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 @app.exception_handler(UrnaNaoEncontrada)
-def urna_nao_encontrada(request: Request, exc: UrnaNaoEncontrada):
+async def urna_nao_encontrada(request: Request, exc: UrnaNaoEncontrada):
     return JSONResponse(status_code=404, content={"detail": str(exc)})
 
 @app.exception_handler(PermissaoError)
-def erro_de_permissao(request: Request, exc: PermissaoError):
+async def erro_de_permissao(request: Request, exc: PermissaoError):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 @app.exception_handler(UrnasAbertas)
-def urnas_ainda_abertas(request: Request, exc: UrnasAbertas):
+async def urnas_ainda_abertas(request: Request, exc: UrnasAbertas):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 @app.exception_handler(OperacaoNaoPermitida)
-def operacao_nao_permitida(request: Request, exc: OperacaoNaoPermitida):
+async def operacao_nao_permitida(request: Request, exc: OperacaoNaoPermitida):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 @app.exception_handler(CandidatoNaoEncontrado)
-def candidato_nao_encontrado(request: Request, exc: CandidatoNaoEncontrado):
+async def candidato_nao_encontrado(request: Request, exc: CandidatoNaoEncontrado):
     return JSONResponse(status_code=404, content={"detail": str(exc)})
 
 @app.exception_handler(PessoaNaoEncontrada)
-def pessoa_nao_encontrada(request: Request, exc: PessoaNaoEncontrada):
+async def pessoa_nao_encontrada(request: Request, exc: PessoaNaoEncontrada):
     return JSONResponse(status_code=404, content={"detail": str(exc)})
 
 @app.exception_handler(CandidaturaNaoEncontrada)
-def candidatura_nao_encontrada(request: Request, exc: CandidaturaNaoEncontrada):
+async def candidatura_nao_encontrada(request: Request, exc: CandidaturaNaoEncontrada):
     return JSONResponse(status_code=404, content={"detail": str(exc)})
 
 @app.exception_handler(CandidaturaJaExiste)
-def candidatura_ja_existe(request: Request, exc: CandidaturaJaExiste):
+async def candidatura_ja_existe(request: Request, exc: CandidaturaJaExiste):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 @app.exception_handler(JaVotou)
-def ja_votou(request: Request, exc: JaVotou):
+async def ja_votou(request: Request, exc: JaVotou):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 @app.exception_handler(CandidatoJaExiste)
-def candidato_ja_existe(request: Request, exc: CandidatoJaExiste):
+async def candidato_ja_existe(request: Request, exc: CandidatoJaExiste):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 @app.exception_handler(PessoaJaRegistada)
-def pessoa_ja_registada(request: Request, exc: PessoaJaRegistada):
+async def pessoa_ja_registada(request: Request, exc: PessoaJaRegistada):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 @app.exception_handler(UrnaJaExiste)
-def urna_ja_existe(request: Request, exc: UrnaJaExiste):
+async def urna_ja_existe(request: Request, exc: UrnaJaExiste):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 if __name__ == "__main__":
