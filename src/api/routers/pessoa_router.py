@@ -29,5 +29,5 @@ def editar_pessoa(pessoa_logada: PessoaResponse, update: PessoaUpdate, pessoa_cc
     return service.editar_pessoa(pessoa_logada, update, pessoa_cc)
 
 @router.delete("/apagar/pessoa", status_code=HTTP_204_NO_CONTENT)
-def apagar_pessoa(pessoa_logada: PessoaResponse, pessoa_cc: str, service: PessoaServiceDep) -> PessoaResponse:
+def apagar_pessoa(pessoa_logada: PessoaResponse, pessoa_cc: str, service: PessoaServiceDep):
     return service.apagar_pessoa(pessoa_logada, pessoa_cc)
