@@ -1,4 +1,4 @@
-from api.exceptions import PermissaoError
+from core.exceptions import PermissaoError
 from schemas import UrnaResponse
 from schemas.pessoa_schema import PessoaResponse
 
