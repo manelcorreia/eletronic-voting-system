@@ -1,9 +1,9 @@
-from api.exceptions import UrnaFechada, CandidaturaNaoEncontrada, JaVotou, PessoaNaoEncontrada, CandidaturaJaExiste
+from core.exceptions import UrnaFechada, CandidaturaNaoEncontrada, JaVotou, PessoaNaoEncontrada, CandidaturaJaExiste
 from repositories.candidatura_repository import CandidaturaRepository
 from repositories.pessoa_repository import PessoaRepository
 from schemas.candidatura_schema import CandidaturaCreate, CandidaturaResponse
 from schemas.pessoa_schema import PessoaResponse
-from services.permissoes import exigir_cargo_admin, exigir_cargo_admin_ou_responsavel
+from core.permissoes import exigir_cargo_admin, exigir_cargo_admin_ou_responsavel
 
 
 class CandidaturaService:
@@ -18,10 +18,10 @@ class CandidaturaService:
             if self.repository.obter_candidatura_urna_candidato(candidatura.urna_id, candidatura.candidato_id):
                 raise CandidaturaJaExiste("Já existe candidatura com esse candidato e urna")
 
-            candidatura = self.repository.adicionar_candidatura(candidatura)
+            candidatura_nova = self.repository.adicionar_candidatura(candidatura.urna_id, candidatura.candidato_id)
             self.session.commit()
-            self.session.refresh(candidatura)
-            schema = CandidaturaResponse.model_validate(candidatura)
+            self.session.refresh(candidatura_nova)
+            schema = CandidaturaResponse.model_validate(candidatura_nova)
             return schema
         except Exception:
             self.session.rollback()

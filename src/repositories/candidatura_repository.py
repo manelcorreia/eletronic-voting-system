@@ -4,15 +4,13 @@ from sqlalchemy.orm import Session
 from models.candidato_model import Candidato
 from models.candidatura_model import Candidatura
 from models.pessoa_model import Pessoa
-from schemas.candidatura_schema import CandidaturaCreate
-
 
 class CandidaturaRepository:
     def __init__(self, session: Session):
         self.session = session
 
-    def adicionar_candidatura(self, candidatura: CandidaturaCreate) -> Candidatura:
-        model = Candidatura(**candidatura.model_dump())
+    def adicionar_candidatura(self, urna_id: int, candidato_id: int) -> Candidatura:
+        model = Candidatura(urna_id=urna_id, candidato_id=candidato_id)
         self.session.add(model)
         return model
 

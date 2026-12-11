@@ -1,13 +1,13 @@
 from sqlalchemy.orm import Session
 
-from api.exceptions import UrnaFechada, UrnasAbertas, OperacaoNaoPermitida, CandidatoJaExiste, CandidatoNaoEncontrado
+from core.exceptions import UrnasAbertas, OperacaoNaoPermitida, CandidatoJaExiste, CandidatoNaoEncontrado
 from repositories.candidato_repository import CandidatoRepository
 from repositories.candidatura_repository import CandidaturaRepository
 from repositories.urna_repository import UrnaRepository
 from schemas.candidato_schema import CandidatoCreate, CandidatoResponse, CandidatoUpdate
 from schemas.candidatura_schema import CandidaturaCreate
 from schemas.pessoa_schema import PessoaResponse
-from services.permissoes import exigir_cargo_admin, exigir_cargo_admin_ou_responsavel
+from core.permissoes import exigir_cargo_admin, exigir_cargo_admin_ou_responsavel
 
 
 class CandidatoService:
@@ -23,13 +23,11 @@ class CandidatoService:
             if self.repository.obter_por_nome(candidato.nome):
                 raise CandidatoJaExiste("Candidato ja existe com esse nome")
 
-            model = self.repository.adicionar(candidato)
+            model = self.repository.adicionar(candidato.nome, candidato.partido)
             self.session.flush()
 
             for urna in self.urnas_repository.listar_urnas():
-                self.candidatura_repository.adicionar_candidatura(
-                    CandidaturaCreate(urna_id=urna.id, candidato_id=model.id),
-                )
+                self.candidatura_repository.adicionar_candidatura(urna_id=urna.id, candidato_id=model.id)
 
             self.session.commit()
             self.session.refresh(model)
@@ -60,7 +58,8 @@ class CandidatoService:
         try:
             if self.repository.obter_por_id(candidato_id) is None:
                 raise CandidatoNaoEncontrado("Não existe nenhum candidato com esse id")
-            candidato = self.repository.dar_update(candidato_update, candidato_id)
+            campos = candidato_update.model_dump(exclude_unset=True)
+            candidato = self.repository.dar_update(campos, candidato_id)
             self.session.commit()
             self.session.refresh(candidato)
             schema = CandidatoResponse.model_validate(candidato)

@@ -1,14 +1,13 @@
 from sqlalchemy.orm import Session
 
-from api.exceptions import UrnaNaoEncontrada, OperacaoNaoPermitida, UrnaJaExiste
+from core.exceptions import UrnaNaoEncontrada, OperacaoNaoPermitida, UrnaJaExiste
 from repositories.candidato_repository import CandidatoRepository
 from repositories.candidatura_repository import CandidaturaRepository
 from repositories.pessoa_repository import PessoaRepository
 from repositories.urna_repository import UrnaRepository
-from schemas.candidatura_schema import CandidaturaCreate
 from schemas.pessoa_schema import PessoaResponse
 from schemas.urna_schema import UrnaCreate, UrnaResponse, UrnaUpdate
-from services.permissoes import exigir_cargo_admin, exigir_responsavel_admin_e_da_urna
+from core.permissoes import exigir_cargo_admin, exigir_responsavel_admin_e_da_urna
 
 
 class UrnaService:
@@ -24,14 +23,12 @@ class UrnaService:
         try:
             if self.repository.obter_urna_por_localidade(urna.localidade):
                 raise UrnaJaExiste("Já existe urna nessa localidade")
-            model = self.repository.adicionar_urna(urna)
+            model = self.repository.adicionar_urna(urna.localidade, urna.regiao, urna.fechada)
             self.session.flush()
 
             skip = (pagina - 1) * tamanho
             for candidato in self.candidatos_repository.listar_candidatos(skip, tamanho):
-                self.candidatura_repository.adicionar_candidatura(
-                    CandidaturaCreate(urna_id=model.id, candidato_id=candidato.id),
-                )
+                self.candidatura_repository.adicionar_candidatura(urna_id=model.id, candidato_id=candidato.id)
 
             self.session.commit()
             self.session.refresh(model)
@@ -94,7 +91,7 @@ class UrnaService:
         urna = self.repository.obter_urna_por_id(urna_id)
 
         for p in urna.pessoas:
-            if self.pessoas_repository.ver_se_votou(p):
+            if p.votou:
                 total += 1
 
         return total
@@ -104,7 +101,7 @@ class UrnaService:
         urna = self.repository.obter_urna_por_id(urna_id)
 
         for p in urna.pessoas:
-            if not self.pessoas_repository.ver_se_votou(p):
+            if not p.votou:
                 total += 1
 
         return total
@@ -114,7 +111,8 @@ class UrnaService:
         try:
             if not self.repository.obter_urna_por_id(urna_id):
                 raise UrnaNaoEncontrada("Não existe urna com esse ID")
-            urna = self.repository.update_urna(update, urna_id)
+            campos = update.model_dump(exclude_unset=True)
+            urna = self.repository.update_urna(campos, urna_id)
             self.session.commit()
             self.session.refresh(urna)
             schema = UrnaResponse.model_validate(urna)

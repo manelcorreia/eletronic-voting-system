@@ -4,15 +4,13 @@ from sqlalchemy.orm import Session
 from models.candidato_model import Candidato
 from models.candidatura_model import Candidatura
 from models.urna_model import Urna
-from schemas.urna_schema import UrnaCreate, UrnaUpdate
-
 
 class UrnaRepository:
     def __init__(self, session: Session):
         self.session = session
 
-    def adicionar_urna(self, urna: UrnaCreate) -> Urna:
-        model = Urna(**urna.model_dump())
+    def adicionar_urna(self, localidade: str, regiao: str, fechada: bool = False) -> Urna:
+        model = Urna(localidade=localidade, regiao=regiao, fechada=fechada)
         self.session.add(model)
         return model
 
@@ -31,10 +29,10 @@ class UrnaRepository:
         comando = select(Urna).order_by(Urna.localidade.desc()).offset(skip).limit(limit)
         return list(self.session.scalars(comando).all())
 
-    def update_urna(self, urna_update: UrnaUpdate, urna_id: int) -> Urna:
+    def update_urna(self, campos: dict, urna_id: int) -> Urna:
         urna = self.obter_urna_por_id(urna_id)
 
-        for chave, valor in urna_update.model_dump(exclude_unset=True).items():
+        for chave, valor in campos.items():
             setattr(urna, chave, valor)
 
         return urna

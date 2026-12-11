@@ -9,8 +9,8 @@ class CandidatoRepository:
     def __init__(self, session: Session):
         self.session = session
 
-    def adicionar(self, candidato: CandidatoCreate) -> Candidato:
-        model = Candidato(**candidato.model_dump())
+    def adicionar(self, nome: str, partido: str) -> Candidato:
+        model = Candidato(nome=nome, partido=partido)
         self.session.add(model)
         return model
 
@@ -29,10 +29,10 @@ class CandidatoRepository:
         comando = select(Candidato).order_by(Candidato.nome).offset(skip).limit(limit)
         return list(self.session.scalars(comando).all())
 
-    def dar_update(self, candidato_update: CandidatoUpdate, candidato_id: int) -> Candidato:
+    def dar_update(self, campos: dict, candidato_id: int) -> Candidato:
         candidato = self.obter_por_id(candidato_id)
 
-        for chave, valor in candidato_update.model_dump(exclude_unset=True).items():
+        for chave, valor in campos.items():
             setattr(candidato, chave, valor)
 
         return candidato
