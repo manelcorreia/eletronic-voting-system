@@ -2,9 +2,9 @@ import uvicorn
 from fastapi import FastAPI, Request
 from starlette.responses import JSONResponse
 
-from api.exceptions import UrnaFechada, UrnaNaoEncontrada, PermissaoError, UrnasAbertas, OperacaoNaoPermitida, \
+from core.exceptions import UrnaFechada, UrnaNaoEncontrada, PermissaoError, UrnasAbertas, OperacaoNaoPermitida, \
     CandidatoNaoEncontrado, PessoaNaoEncontrada, CandidaturaNaoEncontrada, CandidaturaJaExiste, JaVotou, \
-    CandidatoJaExiste, PessoaJaRegistada, UrnaJaExiste
+    CandidatoJaExiste, PessoaJaRegistada, UrnaJaExiste, TokenInvalidoError, CredenciaisInvalidas
 from api.routers.urna_router import router as urna_router
 from api.routers.candidatura_router import router as candidatura_router
 from api.routers.candidato_router import router as candidato_router
@@ -71,5 +71,17 @@ async def pessoa_ja_registada(request: Request, exc: PessoaJaRegistada):
 async def urna_ja_existe(request: Request, exc: UrnaJaExiste):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
+@app.exception_handler(TokenInvalidoError)
+async def token_invalido(request: Request, exc: TokenInvalidoError):
+    return JSONResponse(status_code=401, content={"detail": str(exc)})
+
+@app.exception_handler(CredenciaisInvalidas)
+async def credenciais_invalidas(request: Request, exc: CredenciaisInvalidas):
+    return JSONResponse(status_code=401, content={"detail": str(exc)})
+
+@app.get("/")
+def root():
+    return {"mensagem":"Sistema de votação eletrónica"}
+
 if __name__ == "__main__":
-    uvicorn.run("api.main:app", host="127.0.0.1", port=8000, reload=True)
+    uvicorn.run("api.main:app", host="127.0.0.1", port=8000, reload=True, reload_dirs=["src"])
