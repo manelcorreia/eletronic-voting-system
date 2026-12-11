@@ -2,15 +2,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from models.pessoa_model import Pessoa
-from schemas.pessoa_schema import PessoaCreate, PessoaUpdate
-
 
 class PessoaRepository:
     def __init__(self, session: Session):
         self.session = session
 
-    def registar_pessoa(self, pessoa: PessoaCreate) -> Pessoa:
-        model = Pessoa(**pessoa.model_dump())
+    def registar_pessoa(self, nome: str, cc: str, password_hash: str, urna_id: int | None, votou: bool = False, cargo: str | None = None) -> Pessoa:
+        model = Pessoa(nome=nome, cc=cc, password_hash=password_hash, urna_id=urna_id, votou=votou, cargo=cargo)
         self.session.add(model)
         return model
 
@@ -18,19 +16,13 @@ class PessoaRepository:
         comando = select(Pessoa).where(Pessoa.cc == cc)
         return self.session.scalars(comando).one_or_none()
 
-    def iniciar_sessao(self, cc: str, password: str) -> Pessoa | None:
-        comando = select(Pessoa).where(Pessoa.cc == cc, Pessoa.password == password)
-        return self.session.scalars(comando).one_or_none()
-
     def ver_se_votou(self, pessoa: Pessoa) -> bool:
-        if pessoa.votou:
-            return True
-        return False
+        return pessoa.votou
 
-    def editar_pessoa(self, update: PessoaUpdate, pessoa_cc: str) -> Pessoa:
+    def editar_pessoa(self, campos: dict, pessoa_cc: str) -> Pessoa:
         pessoa = self.obter_por_cc(pessoa_cc)
 
-        for chave, valor in update.model_dump(exclude_unset=True).items():
+        for chave, valor in campos.items():
             setattr(pessoa, chave, valor)
 
         return pessoa
@@ -38,3 +30,6 @@ class PessoaRepository:
     def apagar_pessoa(self, pessoa_cc: str):
         pessoa = self.obter_por_cc(pessoa_cc)
         self.session.delete(pessoa)
+
+    def obter_por_id(self, pessoa_id: int) -> Pessoa | None:
+        return self.session.get(Pessoa, pessoa_id)
