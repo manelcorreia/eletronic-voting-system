@@ -11,7 +11,7 @@ class Pessoa(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     nome: Mapped[str] = mapped_column(String(120))
     cc: Mapped[str] = mapped_column(String(8), unique=True)
-    password: Mapped[str] = mapped_column(String(120))
+    password_hash: Mapped[str] = mapped_column(String(250))
     urna_id: Mapped[int | None] = mapped_column(ForeignKey("urnas.id", ondelete="CASCADE"), nullable=True)
     votou: Mapped[bool] = mapped_column(default=False)
     cargo: Mapped[str | None] = mapped_column(String(20), nullable=True)
