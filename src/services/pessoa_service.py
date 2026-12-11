@@ -1,8 +1,8 @@
-from api.exceptions import PessoaJaRegistada, PessoaNaoEncontrada
+from core.exceptions import PessoaNaoEncontrada
+from core.security import hash_password, verify_password
 from repositories.pessoa_repository import PessoaRepository
-from schemas import UrnaResponse
-from schemas.pessoa_schema import PessoaCreate, PessoaResponse, PessoaUpdate
-from services.permissoes import verificar_se_faz_parte_da_urna, exigir_cargo_admin, exigir_cargo_responsavel
+from schemas.pessoa_schema import PessoaResponse, PessoaUpdate
+from core.permissoes import exigir_cargo_admin, exigir_cargo_responsavel
 
 
 class PessoaService:
@@ -10,43 +10,9 @@ class PessoaService:
         self.session = session
         self.repository = repository
 
-    def criar_pessoa(self, pessoa_logada: PessoaResponse, pessoa: PessoaCreate) -> PessoaResponse:
-        exigir_cargo_admin(pessoa_logada)
-        try:
-            if self.repository.obter_por_cc(pessoa.cc):
-                raise PessoaJaRegistada("Já existe uma pessoa registada com esse cc")
-            pessoa = self.repository.registar_pessoa(pessoa)
-            self.session.commit()
-            self.session.refresh(pessoa)
-            schema = PessoaResponse.model_validate(pessoa)
-            return schema
-        except Exception:
-            self.session.rollback()
-            raise
-
-    def iniciar_sessao(self, cc: str, password: str, urna: UrnaResponse) -> PessoaResponse | None:
-        try:
-            pessoa = self.repository.iniciar_sessao(cc, password)
-            if pessoa is not None:
-                schema = PessoaResponse.model_validate(pessoa)
-                verificar_se_faz_parte_da_urna(schema, urna)
-                return schema
-        except Exception:
-            raise
-
-    def iniciar_sessao_admin(self, cc: str, password: str) -> PessoaResponse:
-        try:
-            pessoa = self.repository.iniciar_sessao(cc, password)
-            if pessoa is not None:
-                schema = PessoaResponse.model_validate(pessoa)
-                exigir_cargo_admin(schema)
-                return schema
-        except Exception:
-            raise
-
     def confirmar_responsavel(self, cc: str, password: str) -> bool:
-        pessoa = self.repository.iniciar_sessao(cc, password)
-        if pessoa is not None:
+        pessoa = self.repository.obter_por_cc(cc)
+        if pessoa is not None and verify_password(password, pessoa.password_hash):
             schema = PessoaResponse.model_validate(pessoa)
             exigir_cargo_responsavel(schema)
             return True
@@ -57,7 +23,10 @@ class PessoaService:
         try:
             if not self.repository.obter_por_cc(pessoa_cc):
                 raise PessoaNaoEncontrada("Não existe nenhuma pessoa com esse cc")
-            pessoa = self.repository.editar_pessoa(update, pessoa_cc)
+            campos = update.model_dump(exclude_unset=True)
+            if "password" in campos:
+                campos["password_hash"] = hash_password(campos.pop("password"))
+            pessoa = self.repository.editar_pessoa(campos, pessoa_cc)
             self.session.commit()
             self.session.refresh(pessoa)
             return PessoaResponse.model_validate(pessoa)
