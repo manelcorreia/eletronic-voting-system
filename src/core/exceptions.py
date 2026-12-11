@@ -36,3 +36,9 @@ class PessoaJaRegistada(Exception):
 
 class UrnaJaExiste(Exception):
     pass
+
+class TokenInvalidoError(Exception):
+    pass
+
+class CredenciaisInvalidas(Exception):
+    pass
