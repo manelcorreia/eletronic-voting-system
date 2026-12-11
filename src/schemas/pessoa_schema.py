@@ -1,7 +1,7 @@
 import string
 
 from typing import Literal
-from pydantic import BaseModel, field_validator, Field, model_validator, ConfigDict
+from pydantic import BaseModel, field_validator, Field, ConfigDict
 
 
 class PessoaBaseModel(BaseModel):
@@ -25,7 +25,7 @@ class PessoaBaseModel(BaseModel):
         return valor
 
 class PessoaCreate(PessoaBaseModel):
-    password: str = Field(min_length=8)
+    password: str = Field(min_length=8, max_length=250)
 
     @field_validator('password')
     @classmethod
