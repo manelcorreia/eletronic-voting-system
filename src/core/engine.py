@@ -8,9 +8,13 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 load_dotenv(BASE_DIR / '.env')
 DATABASE_URL = os.getenv("DATABASE_URL")
+SECRET_KEY = os.getenv("SECRET_KEY")
 
 if not DATABASE_URL:
     raise ValueError("A variável de ambiente 'DATABASE_URL' não está definida")
+
+if not SECRET_KEY:
+    raise ValueError("A variável de ambiente 'SECRET_KEY' não está definida")
 
 # Parâmetros de produção
 connect_args = {}
