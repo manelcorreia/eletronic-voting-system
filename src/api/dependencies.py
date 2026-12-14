@@ -1,17 +1,22 @@
 from typing import Generator, Annotated
 
 from fastapi import Depends
+from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from core.engine import SessionLocal
+from core.permissoes import exigir_cargo_admin, exigir_cargo_admin_ou_responsavel
 from repositories.candidato_repository import CandidatoRepository
 from repositories.candidatura_repository import CandidaturaRepository
 from repositories.pessoa_repository import PessoaRepository
 from repositories.urna_repository import UrnaRepository
+from schemas.pessoa_schema import PessoaResponse
+from services.auth_service import AuthService
 from services.candidato_service import CandidatoService
 from services.candidatura_service import CandidaturaService
 from services.pessoa_service import PessoaService
 from services.urna_service import UrnaService
 
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
@@ -21,6 +26,7 @@ def get_db() -> Generator[Session, None, None]:
         db.close()
 
 DbSession = Annotated[Session, Depends(get_db)]
+TokenDep = Annotated[str, Depends(oauth2_scheme)]
 
 def get_candidato_service(db: DbSession) -> CandidatoService:
     repo = CandidatoRepository(db)
@@ -51,3 +57,27 @@ def get_urna_service(db: DbSession) -> UrnaService:
     return UrnaService(db, repo, repo_candidatura, repo_candidato, repo_pessoa)
 
 UrnaServiceDep = Annotated[UrnaService, Depends(get_urna_service)]
+
+def get_auth_service(db: DbSession) -> AuthService:
+    repo = PessoaRepository(db)
+    urna_repo = UrnaRepository(db)
+    return AuthService(db, repo, urna_repo)
+
+AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
+
+def get_current_user(token: TokenDep, service: AuthServiceDep) -> PessoaResponse:
+    return service.utilizador_do_token(token)
+
+CurrentUser = Annotated[PessoaResponse, Depends(get_current_user)]
+
+def get_current_admin(pessoa: CurrentUser) -> PessoaResponse:
+    exigir_cargo_admin(pessoa)
+    return pessoa
+
+AdminDep = Annotated[PessoaResponse, Depends(get_current_admin)]
+
+def get_current_admin_ou_responsavel(pessoa: CurrentUser) -> PessoaResponse:
+    exigir_cargo_admin_ou_responsavel(pessoa)
+    return pessoa
+
+AdminOuResponsavelDep = Annotated[PessoaResponse, Depends(get_current_admin_ou_responsavel)]
