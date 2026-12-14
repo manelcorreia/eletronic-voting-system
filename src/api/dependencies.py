@@ -16,7 +16,7 @@ from services.candidatura_service import CandidaturaService
 from services.pessoa_service import PessoaService
 from services.urna_service import UrnaService
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login/admin")
 
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
