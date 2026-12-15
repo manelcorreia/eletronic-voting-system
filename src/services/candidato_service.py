@@ -5,10 +5,6 @@ from repositories.candidato_repository import CandidatoRepository
 from repositories.candidatura_repository import CandidaturaRepository
 from repositories.urna_repository import UrnaRepository
 from schemas.candidato_schema import CandidatoCreate, CandidatoResponse, CandidatoUpdate
-from schemas.candidatura_schema import CandidaturaCreate
-from schemas.pessoa_schema import PessoaResponse
-from core.permissoes import exigir_cargo_admin, exigir_cargo_admin_ou_responsavel
-
 
 class CandidatoService:
     def __init__(self, session: Session, repository: CandidatoRepository, urnas_repository: UrnaRepository, candidatura_repository: CandidaturaRepository):
@@ -17,8 +13,7 @@ class CandidatoService:
         self.urnas_repository = urnas_repository
         self.candidatura_repository = candidatura_repository
 
-    def criar_candidato(self, pessoa: PessoaResponse, candidato: CandidatoCreate) -> CandidatoResponse:
-        exigir_cargo_admin_ou_responsavel(pessoa)
+    def criar_candidato(self, candidato: CandidatoCreate) -> CandidatoResponse:
         try:
             if self.repository.obter_por_nome(candidato.nome):
                 raise CandidatoJaExiste("Candidato ja existe com esse nome")
@@ -53,8 +48,7 @@ class CandidatoService:
             lista_candidatos.append(schema)
         return lista_candidatos
 
-    def editar_candidato(self, pessoa: PessoaResponse, candidato_update: CandidatoUpdate, candidato_id) -> CandidatoResponse:
-        exigir_cargo_admin(pessoa)
+    def editar_candidato(self, candidato_update: CandidatoUpdate, candidato_id) -> CandidatoResponse:
         try:
             if self.repository.obter_por_id(candidato_id) is None:
                 raise CandidatoNaoEncontrado("Não existe nenhum candidato com esse id")
@@ -68,8 +62,7 @@ class CandidatoService:
             self.session.rollback()
             raise
 
-    def apagar_candidato(self, pessoa: PessoaResponse, candidato_id: int):
-        exigir_cargo_admin(pessoa)
+    def apagar_candidato(self, candidato_id: int):
         candidato = self.repository.obter_por_id(candidato_id)
         if candidato is None:
             raise CandidatoNaoEncontrado("Não existe candidato com esse id")
