@@ -4,7 +4,7 @@ from fastapi import Depends
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from core.engine import SessionLocal
-from core.permissoes import exigir_cargo_admin, exigir_cargo_admin_ou_responsavel
+from core.exceptions import PermissaoError
 from repositories.candidato_repository import CandidatoRepository
 from repositories.candidatura_repository import CandidaturaRepository
 from repositories.pessoa_repository import PessoaRepository
@@ -70,14 +70,13 @@ def get_current_user(token: TokenDep, service: AuthServiceDep) -> PessoaResponse
 
 CurrentUser = Annotated[PessoaResponse, Depends(get_current_user)]
 
-def get_current_admin(pessoa: CurrentUser) -> PessoaResponse:
-    exigir_cargo_admin(pessoa)
-    return pessoa
+def require_role(*cargos: str):
+    def verificar(pessoa: CurrentUser) -> PessoaResponse:
+        if pessoa.cargo not in cargos:
+            raise PermissaoError("Não tem permissão para fazer esta ação")
+        return pessoa
+    return verificar
 
-AdminDep = Annotated[PessoaResponse, Depends(get_current_admin)]
-
-def get_current_admin_ou_responsavel(pessoa: CurrentUser) -> PessoaResponse:
-    exigir_cargo_admin_ou_responsavel(pessoa)
-    return pessoa
-
-AdminOuResponsavelDep = Annotated[PessoaResponse, Depends(get_current_admin_ou_responsavel)]
+AdminDep = Annotated[PessoaResponse, Depends(require_role("admin"))]
+ResponsavelDep = Annotated[PessoaResponse, Depends(require_role("responsavel"))]
+AdminOuResponsavelDep = Annotated[PessoaResponse, Depends(require_role("admin", "responsavel"))]
