@@ -3,7 +3,7 @@ from datetime import timedelta
 from sqlalchemy.orm import Session
 
 from core.config import ACCESS_TOKEN_MINUTES, REFRESH_TOKEN_DAYS
-from core.exceptions import PessoaJaRegistada, PessoaNaoEncontrada, CredenciaisInvalidas, TokenInvalidoError, \
+from core.exceptions import PessoaJaRegistada, CredenciaisInvalidas, TokenInvalidoError, \
     UrnaNaoEncontrada
 from core.permissoes import verificar_se_faz_parte_da_urna
 from core.security import hash_password, verify_password, ler_token, criar_token
@@ -11,7 +11,7 @@ from repositories.pessoa_repository import PessoaRepository
 from repositories.urna_repository import UrnaRepository
 from schemas import UrnaResponse
 from schemas.auth_schema import TokenResponse
-from schemas.pessoa_schema import PessoaResponse, PessoaCreate, PessoaCreateComCargo
+from schemas.pessoa_schema import PessoaResponse, PessoaCreateComCargo
 
 
 class AuthService:
