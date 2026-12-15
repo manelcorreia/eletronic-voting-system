@@ -4,11 +4,12 @@ from starlette.responses import JSONResponse
 
 from core.exceptions import UrnaFechada, UrnaNaoEncontrada, PermissaoError, UrnasAbertas, OperacaoNaoPermitida, \
     CandidatoNaoEncontrado, PessoaNaoEncontrada, CandidaturaNaoEncontrada, CandidaturaJaExiste, JaVotou, \
-    CandidatoJaExiste, PessoaJaRegistada, UrnaJaExiste, TokenInvalidoError, CredenciaisInvalidas
+    CandidatoJaExiste, PessoaJaRegistada, UrnaJaExiste, AutenticacaoError
 from api.routers.urna_router import router as urna_router
 from api.routers.candidatura_router import router as candidatura_router
 from api.routers.candidato_router import router as candidato_router
 from api.routers.pessoa_router import router as pessoa_router
+from api.routers.auth_router import router as auth_router
 
 app = FastAPI(
     title="API Gestão de um sistema de votos eletrónico"
@@ -18,6 +19,7 @@ app.include_router(urna_router)
 app.include_router(candidatura_router)
 app.include_router(candidato_router)
 app.include_router(pessoa_router)
+app.include_router(auth_router)
 
 @app.exception_handler(UrnaFechada)
 async def urna_esta_fechada(request: Request, exc: UrnaFechada):
@@ -29,7 +31,7 @@ async def urna_nao_encontrada(request: Request, exc: UrnaNaoEncontrada):
 
 @app.exception_handler(PermissaoError)
 async def erro_de_permissao(request: Request, exc: PermissaoError):
-    return JSONResponse(status_code=409, content={"detail": str(exc)})
+    return JSONResponse(status_code=403, content={"detail": str(exc)})
 
 @app.exception_handler(UrnasAbertas)
 async def urnas_ainda_abertas(request: Request, exc: UrnasAbertas):
@@ -71,12 +73,8 @@ async def pessoa_ja_registada(request: Request, exc: PessoaJaRegistada):
 async def urna_ja_existe(request: Request, exc: UrnaJaExiste):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
-@app.exception_handler(TokenInvalidoError)
-async def token_invalido(request: Request, exc: TokenInvalidoError):
-    return JSONResponse(status_code=401, content={"detail": str(exc)})
-
-@app.exception_handler(CredenciaisInvalidas)
-async def credenciais_invalidas(request: Request, exc: CredenciaisInvalidas):
+@app.exception_handler(AutenticacaoError)
+async def erro_autenticacao(request: Request, exc: AutenticacaoError):
     return JSONResponse(status_code=401, content={"detail": str(exc)})
 
 @app.get("/")
