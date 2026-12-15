@@ -1,7 +1,5 @@
 from typing import Annotated
-
 from fastapi import APIRouter, Query, status
-
 from api.dependencies import UrnaServiceDep, AdminDep, AdminOuResponsavelDep
 from schemas import UrnaResponse
 from schemas.urna_schema import UrnaCreate, UrnaUpdate

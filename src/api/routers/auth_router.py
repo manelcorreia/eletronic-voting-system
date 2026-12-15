@@ -1,8 +1,6 @@
 from typing import Annotated
-
 from fastapi import APIRouter, status, Depends, Form
 from fastapi.security import OAuth2PasswordRequestForm
-
 from api.dependencies import AuthServiceDep, CurrentUser, AdminDep
 from schemas.auth_schema import TokenResponse, RefreshRequest
 from schemas.pessoa_schema import PessoaResponse, PessoaCreateComCargo

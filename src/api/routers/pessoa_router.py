@@ -1,5 +1,4 @@
 from fastapi import APIRouter, status
-
 from api.dependencies import PessoaServiceDep, AdminDep
 from schemas.pessoa_schema import PessoaResponse, PessoaUpdateComCargo
 
