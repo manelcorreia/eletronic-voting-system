@@ -1,8 +1,7 @@
 from core.exceptions import PessoaNaoEncontrada
-from core.security import hash_password, verify_password
+from core.security import hash_password
 from repositories.pessoa_repository import PessoaRepository
 from schemas.pessoa_schema import PessoaResponse, PessoaUpdate
-from core.permissoes import exigir_cargo_admin, exigir_cargo_responsavel
 
 
 class PessoaService:
@@ -10,16 +9,7 @@ class PessoaService:
         self.session = session
         self.repository = repository
 
-    def confirmar_responsavel(self, cc: str, password: str) -> bool:
-        pessoa = self.repository.obter_por_cc(cc)
-        if pessoa is not None and verify_password(password, pessoa.password_hash):
-            schema = PessoaResponse.model_validate(pessoa)
-            exigir_cargo_responsavel(schema)
-            return True
-        return False
-
-    def editar_pessoa(self, pessoa_logada: PessoaResponse, update: PessoaUpdate, pessoa_cc: str) -> PessoaResponse:
-        exigir_cargo_admin(pessoa_logada)
+    def editar_pessoa(self, update: PessoaUpdate, pessoa_cc: str) -> PessoaResponse:
         try:
             if not self.repository.obter_por_cc(pessoa_cc):
                 raise PessoaNaoEncontrada("Não existe nenhuma pessoa com esse cc")
@@ -34,8 +24,7 @@ class PessoaService:
             self.session.rollback()
             raise
 
-    def apagar_pessoa(self, pessoa_logada: PessoaResponse, pessoa_cc: str):
-        exigir_cargo_admin(pessoa_logada)
+    def apagar_pessoa(self, pessoa_cc: str):
         try:
             if not self.repository.obter_por_cc(pessoa_cc):
                 raise PessoaNaoEncontrada("Não existe nenhuma pessoa com esse cc")
