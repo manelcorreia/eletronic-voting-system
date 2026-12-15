@@ -51,7 +51,6 @@ class PessoaUpdate(PessoaBaseModel):
     nome: str | None = Field(default=None, min_length=3, max_length=120)
     cc: str | None = Field(default=None, min_length=8)
     urna_id: int | None = None
-    votou: bool | None = None
     password: str | None = Field(default=None, min_length=8)
 
     @field_validator('nome')
