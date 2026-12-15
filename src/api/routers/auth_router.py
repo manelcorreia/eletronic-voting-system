@@ -5,15 +5,15 @@ from fastapi.security import OAuth2PasswordRequestForm
 
 from api.dependencies import AuthServiceDep, CurrentUser, AdminDep
 from schemas.auth_schema import TokenResponse, RefreshRequest
-from schemas.pessoa_schema import PessoaResponse, PessoaCreate
+from schemas.pessoa_schema import PessoaResponse, PessoaCreateComCargo
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 OAuthFormDep = Annotated[OAuth2PasswordRequestForm, Depends()]
 
 @router.post("/registo", response_model=PessoaResponse, status_code=status.HTTP_201_CREATED)
-def adicionar_pessoa(pessoa_logada: AdminDep, pessoa: PessoaCreate, service: AuthServiceDep) -> PessoaResponse:
-    return service.criar_pessoa(pessoa_logada, pessoa)
+def adicionar_pessoa(_: AdminDep, pessoa: PessoaCreateComCargo, service: AuthServiceDep) -> PessoaResponse:
+    return service.criar_pessoa(pessoa)
 
 @router.post("/login", response_model=TokenResponse, status_code=status.HTTP_200_OK)
 def iniciar_sessao(form: OAuthFormDep, urna_id: Annotated[int, Form()], service: AuthServiceDep) -> TokenResponse:
@@ -25,12 +25,12 @@ def iniciar_sessao_admin(form: OAuthFormDep, service: AuthServiceDep) -> TokenRe
 
 @router.post("/refresh", response_model=TokenResponse, status_code=status.HTTP_200_OK)
 def refresh(dados: RefreshRequest, service: AuthServiceDep) -> TokenResponse:
-    return service.refresh(dados)
+    return service.refresh(dados.refresh_token)
 
 @router.get("/me", response_model=PessoaResponse, status_code=status.HTTP_200_OK)
 def eu(pessoa: CurrentUser):
     return pessoa
 
-@router.get("/confirmacao_responsavel", response_model=bool, status_code=status.HTTP_200_OK)
+@router.post("/confirmacao_responsavel", response_model=bool, status_code=status.HTTP_200_OK)
 def confirmar_responsavel(form: OAuthFormDep, service: AuthServiceDep) -> bool:
     return service.confirmar_responsavel(form.username, form.password)
