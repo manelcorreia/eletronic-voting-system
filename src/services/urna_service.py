@@ -1,13 +1,13 @@
 from sqlalchemy.orm import Session
 
 from core.exceptions import UrnaNaoEncontrada, OperacaoNaoPermitida, UrnaJaExiste
+from core.permissoes import exigir_responsavel_admin_e_da_urna
 from repositories.candidato_repository import CandidatoRepository
 from repositories.candidatura_repository import CandidaturaRepository
 from repositories.pessoa_repository import PessoaRepository
 from repositories.urna_repository import UrnaRepository
 from schemas.pessoa_schema import PessoaResponse
 from schemas.urna_schema import UrnaCreate, UrnaResponse, UrnaUpdate
-from core.permissoes import exigir_cargo_admin, exigir_responsavel_admin_e_da_urna
 
 
 class UrnaService:
@@ -18,16 +18,14 @@ class UrnaService:
         self.candidatos_repository = candidatos_repository
         self.pessoas_repository = pessoas_repository
 
-    def criar_urna(self, pessoa: PessoaResponse, urna: UrnaCreate, pagina: int, tamanho: int) -> UrnaResponse:
-        exigir_cargo_admin(pessoa)
+    def criar_urna(self, urna: UrnaCreate) -> UrnaResponse:
         try:
             if self.repository.obter_urna_por_localidade(urna.localidade):
                 raise UrnaJaExiste("Já existe urna nessa localidade")
             model = self.repository.adicionar_urna(urna.localidade, urna.regiao, urna.fechada)
             self.session.flush()
 
-            skip = (pagina - 1) * tamanho
-            for candidato in self.candidatos_repository.listar_candidatos(skip, tamanho):
+            for candidato in self.candidatos_repository.listar_candidatos():
                 self.candidatura_repository.adicionar_candidatura(urna_id=model.id, candidato_id=candidato.id)
 
             self.session.commit()
@@ -40,7 +38,6 @@ class UrnaService:
 
     def fechar_urna(self, pessoa: PessoaResponse, urna_id: int):
         exigir_responsavel_admin_e_da_urna(pessoa, urna_id)
-
         urna = self.repository.obter_urna_por_id(urna_id)
         if urna is None:
             raise UrnaNaoEncontrada("Não existe urna com esse ID")
@@ -65,6 +62,8 @@ class UrnaService:
     def obter_urna_por_id(self, urna_id: int) -> UrnaResponse:
         try:
             urna = self.repository.obter_urna_por_id(urna_id)
+            if urna is None:
+                raise UrnaNaoEncontrada("Urna não existe")
             return UrnaResponse.model_validate(urna)
         except Exception:
             raise
@@ -89,6 +88,8 @@ class UrnaService:
     def ver_quantos_votaram(self, urna_id: int) -> int:
         total = 0
         urna = self.repository.obter_urna_por_id(urna_id)
+        if urna is None:
+            raise UrnaNaoEncontrada("Urna não existe")
 
         for p in urna.pessoas:
             if p.votou:
@@ -99,6 +100,8 @@ class UrnaService:
     def ver_quantos_nao_votaram(self, urna_id: int) -> int:
         total = 0
         urna = self.repository.obter_urna_por_id(urna_id)
+        if urna is None:
+            raise UrnaNaoEncontrada("Urna não existe")
 
         for p in urna.pessoas:
             if not p.votou:
@@ -106,8 +109,7 @@ class UrnaService:
 
         return total
 
-    def editar_urna(self, pessoa: PessoaResponse, update: UrnaUpdate, urna_id: int) -> UrnaResponse:
-        exigir_cargo_admin(pessoa)
+    def editar_urna(self, update: UrnaUpdate, urna_id: int) -> UrnaResponse:
         try:
             if not self.repository.obter_urna_por_id(urna_id):
                 raise UrnaNaoEncontrada("Não existe urna com esse ID")
@@ -121,8 +123,7 @@ class UrnaService:
             self.session.rollback()
             raise
 
-    def apagar_urna(self, pessoa: PessoaResponse, urna_id: int):
-        exigir_cargo_admin(pessoa)
+    def apagar_urna(self, urna_id: int):
         urna = self.repository.obter_urna_por_id(urna_id)
         if urna is None:
             raise UrnaNaoEncontrada("Não existe urna com esse id")
@@ -137,22 +138,19 @@ class UrnaService:
             self.session.rollback()
             raise
 
-    def votos_por_partido(self, pessoa: PessoaResponse, urna_id: int) -> dict:
-        exigir_cargo_admin(pessoa)
+    def votos_por_partido(self, urna_id: int) -> dict:
         if not self.repository.obter_urna_por_id(urna_id):
             raise UrnaNaoEncontrada("Não existe urna com esse id")
 
         return self.repository.votos_por_partido(urna_id)
 
-    def votos_partido_na_urna(self, pessoa: PessoaResponse, partido: str, urna_id: int) -> int:
-        exigir_cargo_admin(pessoa)
+    def votos_partido_na_urna(self, partido: str, urna_id: int) -> int:
         if not self.repository.obter_urna_por_id(urna_id):
             raise UrnaNaoEncontrada("Não existe urna com esse id")
 
         return self.repository.votos_partido_especifico_na_urna(partido, urna_id)
 
-    def percentagem_partido_urna(self, pessoa: PessoaResponse, urna_id: int) -> dict:
-        exigir_cargo_admin(pessoa)
+    def percentagem_partido_urna(self, urna_id: int) -> dict:
         if not self.repository.obter_urna_por_id(urna_id):
             raise UrnaNaoEncontrada("Não existe urna com esse id")
 
@@ -170,23 +168,21 @@ class UrnaService:
 
         return dicionario_final
 
-    def votos_partidos_numa_regiao(self, pessoa: PessoaResponse, regiao: str, pagina: int, tamanho: int) -> list:
-        exigir_cargo_admin(pessoa)
+    def votos_partidos_numa_regiao(self, regiao: str, pagina: int, tamanho: int) -> list[dict]:
         skip = (pagina - 1) * tamanho
-        return self.repository.votos_partidos_por_regiao(regiao, skip, tamanho)
+        linhas = self.repository.votos_partidos_por_regiao(regiao, skip, tamanho)
+        return [{"partido": partido, "votos": votos} for partido, votos in linhas]
 
-    def votos_partido_especifico_numa_regiao(self, pessoa: PessoaResponse, regiao: str, partido: str):
-        exigir_cargo_admin(pessoa)
+    def votos_partido_especifico_numa_regiao(self, regiao: str, partido: str) -> int:
         return self.repository.votos_partido_especifico_por_regiao(regiao, partido)
 
-    def votos_partidos_regioes(self, pessoa: PessoaResponse, pagina: int, tamanho: int) -> list:
-        exigir_cargo_admin(pessoa)
+    def votos_partidos_regioes(self, pagina: int, tamanho: int) -> list[dict]:
         skip = (pagina - 1) * tamanho
-        return self.repository.votos_partidos_nas_regioes(skip, tamanho)
+        linhas = self.repository.votos_partidos_nas_regioes(skip, tamanho)
+        return [{"regiao": r, "partido": p, "votos": v} for r, p, v in linhas]
 
-    def percentagem_votos_partido_por_regiao_especifica(self, pessoa: PessoaResponse, regiao: str, pagina: int, tamanho: int) -> dict:
-        skip = (pagina - 1) * tamanho
-        linhas = self.votos_partidos_numa_regiao(pessoa, regiao, skip, tamanho)
+    def percentagem_votos_partido_por_regiao_especifica(self, regiao: str, pagina: int, tamanho: int) -> dict:
+        linhas = self.repository.votos_partidos_por_regiao(regiao)
 
         totais: dict[str,int] = {}
         for partido, votos in linhas:
@@ -194,6 +190,9 @@ class UrnaService:
 
         total_regiao = sum(totais.values())
         if total_regiao == 0:
-            return {partido: 0.0 for partido in totais.keys()}
+            percentagens = {partido: 0.0 for partido in totais}
+        else:
+            percentagens = {partido: round(votos / total_regiao * 100, 2) for partido, votos in totais.items()}
 
-        return {partido: round((votos / total_regiao) * 100, 2) for partido, votos in totais.items()}
+        skip = (pagina - 1) * tamanho
+        return dict(list(percentagens.items())[skip:skip + tamanho])
