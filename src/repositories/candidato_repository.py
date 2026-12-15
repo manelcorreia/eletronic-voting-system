@@ -2,8 +2,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from models.candidato_model import Candidato
-from schemas.candidato_schema import CandidatoCreate, CandidatoUpdate
-
 
 class CandidatoRepository:
     def __init__(self, session: Session):
@@ -25,8 +23,10 @@ class CandidatoRepository:
         candidato = self.obter_por_nome(nome)
         return candidato.total_votos
 
-    def listar_candidatos(self, skip: int, limit: int) -> list[Candidato]:
-        comando = select(Candidato).order_by(Candidato.nome).offset(skip).limit(limit)
+    def listar_candidatos(self, skip: int = 0, limit: int | None = None) -> list[Candidato]:
+        comando = select(Candidato).order_by(Candidato.nome).offset(skip)
+        if limit is not None:
+            comando = comando.limit(limit)
         return list(self.session.scalars(comando).all())
 
     def dar_update(self, campos: dict, candidato_id: int) -> Candidato:

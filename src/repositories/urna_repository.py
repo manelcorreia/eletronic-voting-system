@@ -25,8 +25,10 @@ class UrnaRepository:
         urna = self.obter_urna_por_id(urna_id)
         urna.fechada = True
 
-    def listar_urnas(self, skip: int, limit: int) -> list[Urna]:
-        comando = select(Urna).order_by(Urna.localidade.desc()).offset(skip).limit(limit)
+    def listar_urnas(self, skip: int = 0, limit: int | None = None) -> list[Urna]:
+        comando = select(Urna).order_by(Urna.localidade.desc()).offset(skip)
+        if limit is not None:
+            comando = comando.limit(limit)
         return list(self.session.scalars(comando).all())
 
     def update_urna(self, campos: dict, urna_id: int) -> Urna:
@@ -62,7 +64,7 @@ class UrnaRepository:
         resultado = self.session.execute(comando).scalar()
         return resultado or 0
 
-    def votos_partidos_por_regiao(self, regiao: str, skip: int, limit: int) -> list:
+    def votos_partidos_por_regiao(self, regiao: str, skip: int = 0, limit: int | None = None) -> list:
         comando = (
             select(
                 Candidato.partido,
@@ -75,24 +77,20 @@ class UrnaRepository:
             .group_by(Candidato.partido)
             .order_by(func.sum(Candidatura.votos).desc())
             .offset(skip)
-            .limit(limit)
         )
+        if limit is not None:
+            comando = comando.limit(limit)
         return list(self.session.execute(comando).all())
 
-    def votos_partido_especifico_por_regiao(self, regiao: str, partido: str):
+    def votos_partido_especifico_por_regiao(self, regiao: str, partido: str) -> int:
         comando = (
-            select(
-                Urna.regiao,
-                Candidato.partido,
-                func.sum(Candidatura.votos).label("total_votos"),
-            )
+            select(func.coalesce(func.sum(Candidatura.votos), 0))
             .select_from(Candidatura)
             .join(Candidato, Candidatura.candidato_id == Candidato.id)
             .join(Urna, Candidatura.urna_id == Urna.id)
             .where(Urna.regiao == regiao, Candidato.partido == partido)
-            .group_by(Urna.regiao, Candidato.partido)
         )
-        return self.session.execute(comando).one_or_none()
+        return self.session.scalar(comando)
 
     def votos_partidos_nas_regioes(self, skip: int, limit: int) -> list:
         comando = (
