@@ -3,26 +3,28 @@ from datetime import timedelta
 from sqlalchemy.orm import Session
 
 from core.config import ACCESS_TOKEN_MINUTES, REFRESH_TOKEN_DAYS
-from core.exceptions import PessoaJaRegistada, PessoaNaoEncontrada, CredenciaisInvalidas, TokenInvalidoError
-from core.permissoes import exigir_cargo_admin, verificar_se_faz_parte_da_urna
+from core.exceptions import PessoaJaRegistada, PessoaNaoEncontrada, CredenciaisInvalidas, TokenInvalidoError, \
+    UrnaNaoEncontrada
+from core.permissoes import verificar_se_faz_parte_da_urna
 from core.security import hash_password, verify_password, ler_token, criar_token
 from repositories.pessoa_repository import PessoaRepository
+from repositories.urna_repository import UrnaRepository
 from schemas import UrnaResponse
 from schemas.auth_schema import TokenResponse
-from schemas.pessoa_schema import PessoaResponse, PessoaCreate
+from schemas.pessoa_schema import PessoaResponse, PessoaCreate, PessoaCreateComCargo
 
 
 class AuthService:
-    def __init__(self, session: Session, repository: PessoaRepository):
+    def __init__(self, session: Session, repository: PessoaRepository, urna_repository: UrnaRepository):
         self.session = session
         self.repository = repository
+        self.urna_repository = urna_repository
 
-    def criar_pessoa(self, pessoa_logada: PessoaResponse, pessoa: PessoaCreate) -> PessoaResponse:
-        exigir_cargo_admin(pessoa_logada)
+    def criar_pessoa(self, pessoa: PessoaCreateComCargo) -> PessoaResponse:
         try:
             if self.repository.obter_por_cc(pessoa.cc):
                 raise PessoaJaRegistada("Já existe uma pessoa registada com esse cc")
-            pessoa_nova = self.repository.registar_pessoa(pessoa.nome, pessoa.cc, hash_password(pessoa.password), pessoa.urna_id, pessoa.votou)
+            pessoa_nova = self.repository.registar_pessoa(pessoa.nome, pessoa.cc, hash_password(pessoa.password), pessoa.urna_id, pessoa.cargo)
             self.session.commit()
             self.session.refresh(pessoa_nova)
             schema = PessoaResponse.model_validate(pessoa_nova)
@@ -31,26 +33,32 @@ class AuthService:
             self.session.rollback()
             raise
 
-    def iniciar_sessao(self, cc: str, password: str, urna: UrnaResponse) -> PessoaResponse:
+    def iniciar_sessao(self, cc: str, password: str, urna_id: int) -> TokenResponse:
         pessoa = self.repository.obter_por_cc(cc)
         if pessoa is None:
-            raise PessoaNaoEncontrada("cc não está registado")
+            raise CredenciaisInvalidas("Credenciais inválidas")
 
         if verify_password(password, pessoa.password_hash):
+            urna = self.urna_repository.obter_urna_por_id(urna_id)
+            if urna is None:
+                raise UrnaNaoEncontrada("Não existe essa urna")
             schema = PessoaResponse.model_validate(pessoa)
-            verificar_se_faz_parte_da_urna(schema, urna)
-            return schema
+            schema_urna = UrnaResponse.model_validate(urna)
+            verificar_se_faz_parte_da_urna(schema, schema_urna)
+            return self._tokens(pessoa.id)
         raise CredenciaisInvalidas("Credenciais inválidas")
 
-    def iniciar_sessao_admin(self, cc: str, password: str) -> PessoaResponse:
+    def iniciar_sessao_admin(self, cc: str, password: str) -> TokenResponse:
         pessoa = self.repository.obter_por_cc(cc)
-        if pessoa is None:
-            raise PessoaNaoEncontrada("Não existe uma pessoa registada com esse cc ou password")
-        if pessoa is not None and verify_password(password, pessoa.password_hash):
-            schema = PessoaResponse.model_validate(pessoa)
-            exigir_cargo_admin(schema)
-            return schema
-        raise CredenciaisInvalidas("Credenciais inválidas")
+        if pessoa is None or not verify_password(password, pessoa.password_hash) or pessoa.cargo != "admin":
+            raise CredenciaisInvalidas("Credenciais inválidas")
+        return self._tokens(pessoa.id)
+
+    def confirmar_responsavel(self, cc: str, password: str) -> bool:
+        pessoa = self.repository.obter_por_cc(cc)
+        if pessoa is None or not verify_password(password, pessoa.password_hash) or pessoa.cargo != "responsavel":
+            raise CredenciaisInvalidas("Credenciais inválidas")
+        return True
 
     def refresh(self, refresh_token: str) -> TokenResponse:
         pessoa_id = ler_token(refresh_token, "refresh")
