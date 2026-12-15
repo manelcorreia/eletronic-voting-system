@@ -1,4 +1,4 @@
-from sqlalchemy import select, func
+from sqlalchemy import select, func, update
 from sqlalchemy.orm import Session
 
 from models.candidato_model import Candidato
@@ -18,15 +18,19 @@ class CandidaturaRepository:
         comando = select(Candidatura).where(Candidatura.urna_id == urna_id, Candidatura.candidato_id == candidato_id)
         return self.session.scalars(comando).one_or_none()
 
-    def obter_candidatura_por_id(self, candidatura_id: int) -> Candidatura | None:
-        return self.session.get(Candidatura, candidatura_id)
-
     def voto(self, pessoa: Pessoa, candidatura: Candidatura):
-        candidatura.votos += 1
+        self.session.execute(
+            update(Candidatura)
+            .where(Candidatura.urna_id == candidatura.urna_id,
+                   Candidatura.candidato_id == candidatura.candidato_id)
+            .values(votos=Candidatura.votos + 1)
+        )
         pessoa.votou = True
 
-    def obter_candidaturas(self, skip: int, limit: int) -> list[Candidatura]:
-        comando = select(Candidatura).order_by(Candidatura.votos.desc()).offset(skip).limit(limit)
+    def obter_candidaturas(self, skip: int = 0, limit: int | None = None) -> list[Candidatura]:
+        comando = select(Candidatura).order_by(Candidatura.votos.desc(), Candidatura.urna_id.asc()).offset(skip)
+        if limit is not None:
+            comando = comando.limit(limit)
         return list(self.session.scalars(comando).all())
 
     def contar_votos_na_urna(self, urna_id: int) -> int:
