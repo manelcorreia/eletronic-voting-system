@@ -8,7 +8,7 @@ class LimitadorTentativas:
         self.janela = janela_segundos
         self._falhas = dict[str, deque[float]] = defaultdict(deque)
 
-    def bloquear(self, chave: str) -> bool:
+    def bloqueado(self, chave: str) -> bool:
         limite = time.monotonic() + self.janela
         fila = self._falhas[chave]
         while fila and fila[0] < limite:
