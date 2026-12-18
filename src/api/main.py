@@ -4,7 +4,7 @@ from starlette.responses import JSONResponse
 
 from core.exceptions import UrnaFechada, UrnaNaoEncontrada, PermissaoError, UrnasAbertas, OperacaoNaoPermitida, \
     CandidatoNaoEncontrado, PessoaNaoEncontrada, CandidaturaNaoEncontrada, CandidaturaJaExiste, JaVotou, \
-    CandidatoJaExiste, PessoaJaRegistada, UrnaJaExiste, AutenticacaoError
+    CandidatoJaExiste, PessoaJaRegistada, UrnaJaExiste, AutenticacaoError, DemasiadasTentativas
 from api.routers.urna_router import router as urna_router
 from api.routers.candidatura_router import router as candidatura_router
 from api.routers.candidato_router import router as candidato_router
@@ -76,6 +76,10 @@ async def urna_ja_existe(request: Request, exc: UrnaJaExiste):
 @app.exception_handler(AutenticacaoError)
 async def erro_autenticacao(request: Request, exc: AutenticacaoError):
     return JSONResponse(status_code=401, content={"detail": str(exc)})
+
+@app.exception_handler(DemasiadasTentativas)
+async def rate_limiting(request: Request, exc: DemasiadasTentativas):
+    return JSONResponse(status_code=429, content={"detail": str(exc)})
 
 @app.get("/")
 def root():
