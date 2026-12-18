@@ -4,8 +4,9 @@ from sqlalchemy.orm import Session
 
 from core.config import ACCESS_TOKEN_MINUTES, REFRESH_TOKEN_DAYS
 from core.exceptions import PessoaJaRegistada, CredenciaisInvalidas, TokenInvalidoError, \
-    UrnaNaoEncontrada
+    UrnaNaoEncontrada, DemasiadasTentativas
 from core.permissoes import verificar_se_faz_parte_da_urna
+from core.rate_limit import LimitadorTentativas
 from core.security import hash_password, verify_password, ler_token, criar_token
 from repositories.pessoa_repository import PessoaRepository
 from repositories.urna_repository import UrnaRepository
@@ -15,10 +16,11 @@ from schemas.pessoa_schema import PessoaResponse, PessoaCreateComCargo
 
 
 class AuthService:
-    def __init__(self, session: Session, repository: PessoaRepository, urna_repository: UrnaRepository):
+    def __init__(self, session: Session, repository: PessoaRepository, urna_repository: UrnaRepository, limitador: LimitadorTentativas):
         self.session = session
         self.repository = repository
         self.urna_repository = urna_repository
+        self.limitador = limitador
 
     def criar_pessoa(self, pessoa: PessoaCreateComCargo) -> PessoaResponse:
         try:
@@ -34,6 +36,8 @@ class AuthService:
             raise
 
     def iniciar_sessao(self, cc: str, password: str, urna_id: int) -> TokenResponse:
+        if self.limitador.bloqueado(cc):
+            raise DemasiadasTentativas("Demasiadas tentativas, tente mais tarde")
         pessoa = self.repository.obter_por_cc(cc)
         if pessoa is None:
             raise CredenciaisInvalidas("Credenciais inválidas")
@@ -45,7 +49,9 @@ class AuthService:
             schema = PessoaResponse.model_validate(pessoa)
             schema_urna = UrnaResponse.model_validate(urna)
             verificar_se_faz_parte_da_urna(schema, schema_urna)
+            self.limitador.limpar(cc)
             return self._tokens(pessoa.id)
+        self.limitador.registar_falha(cc)
         raise CredenciaisInvalidas("Credenciais inválidas")
 
     def iniciar_sessao_admin(self, cc: str, password: str) -> TokenResponse:
