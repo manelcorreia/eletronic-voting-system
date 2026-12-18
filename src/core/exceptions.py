@@ -45,3 +45,6 @@ class TokenInvalidoError(AutenticacaoError):
 
 class CredenciaisInvalidas(AutenticacaoError):
     pass
+
+class DemasiadasTentativas(Exception):
+    pass
