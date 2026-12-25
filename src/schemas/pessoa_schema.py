@@ -45,7 +45,7 @@ class PessoaCreate(PessoaBaseModel):
         return valor
 
 class PessoaCreateComCargo(PessoaCreate):     # para seed e ações de admin
-    cargo: Literal["admin", "responsavel"] | None = None
+    cargo: Literal["admin", "responsavel"] | None = "pessoa"
 
 class PessoaUpdate(PessoaBaseModel):
     nome: str | None = Field(default=None, min_length=3, max_length=120)
@@ -99,4 +99,4 @@ class PessoaResponse(PessoaBaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    cargo: Literal["responsavel", "admin"] | None = None
+    cargo: Literal["responsavel", "admin", "pessoa"]

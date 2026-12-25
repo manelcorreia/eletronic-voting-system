@@ -1,8 +1,8 @@
-from core.exceptions import UrnaFechada, CandidaturaNaoEncontrada, JaVotou, PessoaNaoEncontrada, CandidaturaJaExiste
-from repositories.candidatura_repository import CandidaturaRepository
-from repositories.pessoa_repository import PessoaRepository
-from schemas.candidatura_schema import CandidaturaCreate, CandidaturaResponse
-from schemas.pessoa_schema import PessoaResponse
+from src.core.exceptions import UrnaFechada, CandidaturaNaoEncontrada, JaVotou, PessoaNaoEncontrada, CandidaturaJaExiste
+from src.repositories.candidatura_repository import CandidaturaRepository
+from src.repositories.pessoa_repository import PessoaRepository
+from src.schemas.candidatura_schema import CandidaturaCreate, CandidaturaResponse
+from src.schemas.pessoa_schema import PessoaResponse
 
 
 class CandidaturaService:

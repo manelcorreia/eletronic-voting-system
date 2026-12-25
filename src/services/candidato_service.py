@@ -1,10 +1,10 @@
 from sqlalchemy.orm import Session
 
-from core.exceptions import UrnasAbertas, OperacaoNaoPermitida, CandidatoJaExiste, CandidatoNaoEncontrado
-from repositories.candidato_repository import CandidatoRepository
-from repositories.candidatura_repository import CandidaturaRepository
-from repositories.urna_repository import UrnaRepository
-from schemas.candidato_schema import CandidatoCreate, CandidatoResponse, CandidatoUpdate
+from src.core.exceptions import UrnasAbertas, OperacaoNaoPermitida, CandidatoJaExiste, CandidatoNaoEncontrado
+from src.repositories.candidato_repository import CandidatoRepository
+from src.repositories.candidatura_repository import CandidaturaRepository
+from src.repositories.urna_repository import UrnaRepository
+from src.schemas.candidato_schema import CandidatoCreate, CandidatoResponse, CandidatoUpdate
 
 class CandidatoService:
     def __init__(self, session: Session, repository: CandidatoRepository, urnas_repository: UrnaRepository, candidatura_repository: CandidaturaRepository):

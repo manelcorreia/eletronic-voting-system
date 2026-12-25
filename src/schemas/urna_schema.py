@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING
 from pydantic import BaseModel, Field, field_validator, ConfigDict
 
 if TYPE_CHECKING:
-    from schemas.candidatura_schema import CandidaturaComCandidato
+    from src.schemas.candidatura_schema import CandidaturaComCandidato
 
 class UrnaBaseModel(BaseModel):
     localidade: str = Field(min_length=3, max_length=120)

@@ -1,7 +1,7 @@
 from pydantic import BaseModel, ConfigDict
 
-from schemas.candidato_schema import CandidatoResponse
-from schemas.urna_schema import UrnaResponse
+from src.schemas.candidato_schema import CandidatoResponse
+from src.schemas.urna_schema import UrnaResponse
 
 class CandidaturaCreate(BaseModel):
     urna_id: int

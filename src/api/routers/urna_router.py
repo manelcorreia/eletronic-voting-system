@@ -1,8 +1,8 @@
 from typing import Annotated
 from fastapi import APIRouter, Query, status
-from api.dependencies import UrnaServiceDep, AdminDep, AdminOuResponsavelDep
-from schemas import UrnaResponse
-from schemas.urna_schema import UrnaCreate, UrnaUpdate
+from src.api.dependencies import UrnaServiceDep, AdminDep, AdminOuResponsavelDep
+from src.schemas import UrnaResponse
+from src.schemas.urna_schema import UrnaCreate, UrnaUpdate
 
 router = APIRouter(prefix="/urnas", tags=["urnas"])
 

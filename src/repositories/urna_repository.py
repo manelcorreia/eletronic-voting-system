@@ -1,9 +1,9 @@
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
-from models.candidato_model import Candidato
-from models.candidatura_model import Candidatura
-from models.urna_model import Urna
+from src.models.candidato_model import Candidato
+from src.models.candidatura_model import Candidatura
+from src.models.urna_model import Urna
 
 class UrnaRepository:
     def __init__(self, session: Session):

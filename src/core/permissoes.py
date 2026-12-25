@@ -1,6 +1,6 @@
-from core.exceptions import PermissaoError
-from schemas import UrnaResponse
-from schemas.pessoa_schema import PessoaResponse
+from src.core.exceptions import PermissaoError
+from src.schemas import UrnaResponse
+from src.schemas.pessoa_schema import PessoaResponse
 
 def exigir_cargo_responsavel(pessoa: PessoaResponse) -> None:
     if pessoa.cargo != "responsavel":

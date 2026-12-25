@@ -3,19 +3,19 @@ from typing import Generator, Annotated
 from fastapi import Depends
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
-from core.engine import SessionLocal
-from core.exceptions import PermissaoError
-from core.rate_limit import LimitadorTentativas
-from repositories.candidato_repository import CandidatoRepository
-from repositories.candidatura_repository import CandidaturaRepository
-from repositories.pessoa_repository import PessoaRepository
-from repositories.urna_repository import UrnaRepository
-from schemas.pessoa_schema import PessoaResponse
-from services.auth_service import AuthService
-from services.candidato_service import CandidatoService
-from services.candidatura_service import CandidaturaService
-from services.pessoa_service import PessoaService
-from services.urna_service import UrnaService
+from src.core.engine import SessionLocal
+from src.core.exceptions import PermissaoError
+from src.core.rate_limit import LimitadorTentativas
+from src.repositories.candidato_repository import CandidatoRepository
+from src.repositories.candidatura_repository import CandidaturaRepository
+from src.repositories.pessoa_repository import PessoaRepository
+from src.repositories.urna_repository import UrnaRepository
+from src.schemas.pessoa_schema import PessoaResponse
+from src.services.auth_service import AuthService
+from src.services.candidato_service import CandidatoService
+from src.services.candidatura_service import CandidaturaService
+from src.services.pessoa_service import PessoaService
+from src.services.urna_service import UrnaService
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login/admin")
 limitador = LimitadorTentativas(5, 15 * 60)

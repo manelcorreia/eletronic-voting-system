@@ -1,13 +1,13 @@
 from sqlalchemy.orm import Session
 
-from core.exceptions import UrnaNaoEncontrada, OperacaoNaoPermitida, UrnaJaExiste
-from core.permissoes import exigir_responsavel_admin_e_da_urna
-from repositories.candidato_repository import CandidatoRepository
-from repositories.candidatura_repository import CandidaturaRepository
-from repositories.pessoa_repository import PessoaRepository
-from repositories.urna_repository import UrnaRepository
-from schemas.pessoa_schema import PessoaResponse
-from schemas.urna_schema import UrnaCreate, UrnaResponse, UrnaUpdate
+from src.core.exceptions import UrnaNaoEncontrada, OperacaoNaoPermitida, UrnaJaExiste
+from src.core.permissoes import exigir_responsavel_admin_e_da_urna
+from src.repositories.candidato_repository import CandidatoRepository
+from src.repositories.candidatura_repository import CandidaturaRepository
+from src.repositories.pessoa_repository import PessoaRepository
+from src.repositories.urna_repository import UrnaRepository
+from src.schemas.pessoa_schema import PessoaResponse
+from src.schemas.urna_schema import UrnaCreate, UrnaResponse, UrnaUpdate
 
 
 class UrnaService:

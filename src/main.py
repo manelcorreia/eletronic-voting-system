@@ -1,14 +1,14 @@
 from sqlalchemy.exc import IntegrityError
 
-from core.engine import SessionLocal
-from repositories.candidato_repository import CandidatoRepository
-from repositories.candidatura_repository import CandidaturaRepository
-from repositories.pessoa_repository import PessoaRepository
-from repositories.urna_repository import UrnaRepository
-from services.candidato_service import CandidatoService
-from services.candidatura_service import CandidaturaService
-from services.pessoa_service import PessoaService
-from services.urna_service import UrnaService
+from src.core.engine import SessionLocal
+from src.repositories.candidato_repository import CandidatoRepository
+from src.repositories.candidatura_repository import CandidaturaRepository
+from src.repositories.pessoa_repository import PessoaRepository
+from src.repositories.urna_repository import UrnaRepository
+from src.services.candidato_service import CandidatoService
+from src.services.candidatura_service import CandidaturaService
+from src.services.pessoa_service import PessoaService
+from src.services.urna_service import UrnaService
 
 def selecionar_urna(urna_service: UrnaService):
     """Permite ao admin escolher a urna que vai estar disponivel para votar"""

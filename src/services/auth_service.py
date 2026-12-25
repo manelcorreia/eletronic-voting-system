@@ -2,17 +2,17 @@ from datetime import timedelta
 
 from sqlalchemy.orm import Session
 
-from core.config import ACCESS_TOKEN_MINUTES, REFRESH_TOKEN_DAYS
-from core.exceptions import PessoaJaRegistada, CredenciaisInvalidas, TokenInvalidoError, \
+from src.core.config import ACCESS_TOKEN_MINUTES, REFRESH_TOKEN_DAYS
+from src.core.exceptions import PessoaJaRegistada, CredenciaisInvalidas, TokenInvalidoError, \
     UrnaNaoEncontrada, DemasiadasTentativas
-from core.permissoes import verificar_se_faz_parte_da_urna
-from core.rate_limit import LimitadorTentativas
-from core.security import hash_password, verify_password, ler_token, criar_token
-from repositories.pessoa_repository import PessoaRepository
-from repositories.urna_repository import UrnaRepository
-from schemas import UrnaResponse
-from schemas.auth_schema import TokenResponse
-from schemas.pessoa_schema import PessoaResponse, PessoaCreateComCargo
+from src.core.permissoes import verificar_se_faz_parte_da_urna
+from src.core.rate_limit import LimitadorTentativas
+from src.core.security import hash_password, verify_password, ler_token, criar_token
+from src.repositories.pessoa_repository import PessoaRepository
+from src.repositories.urna_repository import UrnaRepository
+from src.schemas import UrnaResponse
+from src.schemas.auth_schema import TokenResponse
+from src.schemas.pessoa_schema import PessoaResponse, PessoaCreateComCargo
 
 
 class AuthService:
@@ -52,7 +52,7 @@ class AuthService:
             self.limitador.limpar(cc)
             return self._tokens(pessoa.id)
         self.limitador.registar_falha(cc)
-        raise CredenciaisInvalidas("Credenciais inválidas")
+        raise CredenciaisInvalidas("Credencias Inválidas")
 
     def iniciar_sessao_admin(self, cc: str, password: str) -> TokenResponse:
         pessoa = self.repository.obter_por_cc(cc)

@@ -1,13 +1,15 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from models.pessoa_model import Pessoa
+from src.models.pessoa_model import Pessoa
 
 class PessoaRepository:
     def __init__(self, session: Session):
         self.session = session
 
-    def registar_pessoa(self, nome: str, cc: str, password_hash: str, urna_id: int | None, cargo: str | None = None) -> Pessoa:
+    def registar_pessoa(self, nome: str, cc: str, password_hash: str, urna_id: int | None, cargo: str | None = "pessoa") -> Pessoa:
+        if cargo is None:
+            cargo = "pessoa"
         model = Pessoa(nome=nome, cc=cc, password_hash=password_hash, urna_id=urna_id, cargo=cargo)
         self.session.add(model)
         return model

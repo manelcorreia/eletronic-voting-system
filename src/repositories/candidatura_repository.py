@@ -1,9 +1,9 @@
 from sqlalchemy import select, func, update
 from sqlalchemy.orm import Session
 
-from models.candidato_model import Candidato
-from models.candidatura_model import Candidatura
-from models.pessoa_model import Pessoa
+from src.models.candidato_model import Candidato
+from src.models.candidatura_model import Candidatura
+from src.models.pessoa_model import Pessoa
 
 class CandidaturaRepository:
     def __init__(self, session: Session):

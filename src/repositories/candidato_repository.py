@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from models.candidato_model import Candidato
+from src.models.candidato_model import Candidato
 
 class CandidatoRepository:
     def __init__(self, session: Session):

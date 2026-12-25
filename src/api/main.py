@@ -2,14 +2,14 @@ import uvicorn
 from fastapi import FastAPI, Request
 from starlette.responses import JSONResponse
 
-from core.exceptions import UrnaFechada, UrnaNaoEncontrada, PermissaoError, UrnasAbertas, OperacaoNaoPermitida, \
+from src.core.exceptions import UrnaFechada, UrnaNaoEncontrada, PermissaoError, UrnasAbertas, OperacaoNaoPermitida, \
     CandidatoNaoEncontrado, PessoaNaoEncontrada, CandidaturaNaoEncontrada, CandidaturaJaExiste, JaVotou, \
     CandidatoJaExiste, PessoaJaRegistada, UrnaJaExiste, AutenticacaoError, DemasiadasTentativas
-from api.routers.urna_router import router as urna_router
-from api.routers.candidatura_router import router as candidatura_router
-from api.routers.candidato_router import router as candidato_router
-from api.routers.pessoa_router import router as pessoa_router
-from api.routers.auth_router import router as auth_router
+from src.api.routers.urna_router import router as urna_router
+from src.api.routers.candidatura_router import router as candidatura_router
+from src.api.routers.candidato_router import router as candidato_router
+from src.api.routers.pessoa_router import router as pessoa_router
+from src.api.routers.auth_router import router as auth_router
 
 app = FastAPI(
     title="API Gestão de um sistema de votos eletrónico"

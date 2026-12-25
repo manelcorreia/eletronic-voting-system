@@ -1,8 +1,8 @@
 from typing import Annotated
 from fastapi import APIRouter, Query, status
-from api.dependencies import CandidatoServiceDep, AdminOuResponsavelDep, AdminDep
-from schemas import CandidatoResponse
-from schemas.candidato_schema import CandidatoCreate, CandidatoUpdate
+from src.api.dependencies import CandidatoServiceDep, AdminOuResponsavelDep, AdminDep
+from src.schemas import CandidatoResponse
+from src.schemas.candidato_schema import CandidatoCreate, CandidatoUpdate
 
 router = APIRouter(prefix="/candidatos", tags=["candidatos"])
 

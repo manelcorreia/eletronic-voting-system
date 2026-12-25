@@ -1,9 +1,9 @@
 from typing import Annotated
 from fastapi import APIRouter, status, Depends, Form
 from fastapi.security import OAuth2PasswordRequestForm
-from api.dependencies import AuthServiceDep, CurrentUser, AdminDep
-from schemas.auth_schema import TokenResponse, RefreshRequest
-from schemas.pessoa_schema import PessoaResponse, PessoaCreateComCargo
+from src.api.dependencies import AuthServiceDep, CurrentUser, AdminDep
+from src.schemas.auth_schema import TokenResponse, RefreshRequest
+from src.schemas.pessoa_schema import PessoaResponse, PessoaCreateComCargo
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

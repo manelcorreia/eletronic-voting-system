@@ -1,7 +1,7 @@
-from core.exceptions import PessoaNaoEncontrada
-from core.security import hash_password
-from repositories.pessoa_repository import PessoaRepository
-from schemas.pessoa_schema import PessoaResponse, PessoaUpdate
+from src.core.exceptions import PessoaNaoEncontrada
+from src.core.security import hash_password
+from src.repositories.pessoa_repository import PessoaRepository
+from src.schemas.pessoa_schema import PessoaResponse, PessoaUpdate
 
 
 class PessoaService:

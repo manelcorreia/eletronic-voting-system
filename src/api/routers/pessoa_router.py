@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status
-from api.dependencies import PessoaServiceDep, AdminDep
-from schemas.pessoa_schema import PessoaResponse, PessoaUpdateComCargo
+from src.api.dependencies import PessoaServiceDep, AdminDep
+from src.schemas.pessoa_schema import PessoaResponse, PessoaUpdateComCargo
 
 router = APIRouter(prefix="/pessoa", tags=["pessoa"])
 
