@@ -14,7 +14,7 @@ class Pessoa(Base):
     password_hash: Mapped[str] = mapped_column(String(250))
     urna_id: Mapped[int | None] = mapped_column(ForeignKey("urnas.id", ondelete="CASCADE"), nullable=True)
     votou: Mapped[bool] = mapped_column(default=False)
-    cargo: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    cargo: Mapped[str] = mapped_column(String(20), default="pessoa", nullable=False)
 
     urna: Mapped["Urna"] = relationship(back_populates="pessoas")
 
