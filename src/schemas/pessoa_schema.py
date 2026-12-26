@@ -44,8 +44,9 @@ class PessoaCreate(PessoaBaseModel):
 
         return valor
 
-class PessoaCreateComCargo(PessoaCreate):     # para seed e ações de admin
+class PessoaCreateComCargo(PessoaBaseModel):     # para seed e ações de admin
     cargo: Literal["admin", "responsavel"] | None = "pessoa"
+    password: str = Field(min_length=8, max_length=250)
 
 class PessoaUpdate(PessoaBaseModel):
     nome: str | None = Field(default=None, min_length=3, max_length=120)
