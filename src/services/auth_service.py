@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from sqlalchemy.orm import Session
 
+from core.exceptions import UrnaFechada
 from src.core.config import ACCESS_TOKEN_MINUTES, REFRESH_TOKEN_DAYS
 from src.core.exceptions import PessoaJaRegistada, CredenciaisInvalidas, TokenInvalidoError, \
     UrnaNaoEncontrada, DemasiadasTentativas
@@ -35,24 +36,28 @@ class AuthService:
             self.session.rollback()
             raise
 
-    def iniciar_sessao(self, cc: str, password: str, urna_id: int) -> TokenResponse:
+    def iniciar_sessao(self, cc: str, password: str) -> TokenResponse:
         if self.limitador.bloqueado(cc):
             raise DemasiadasTentativas("Demasiadas tentativas, tente mais tarde")
         pessoa = self.repository.obter_por_cc(cc)
         if pessoa is None:
-            raise CredenciaisInvalidas("Credenciais inválidas")
+            raise CredenciaisInvalidas("Credenciais Inválidas")
 
         if verify_password(password, pessoa.password_hash):
-            urna = self.urna_repository.obter_urna_por_id(urna_id)
+            if pessoa.urna_id is None:
+                raise UrnaNaoEncontrada("Utilizador sem urna associada")
+            urna = self.urna_repository.obter_urna_por_id(pessoa.urna_id)
             if urna is None:
                 raise UrnaNaoEncontrada("Não existe essa urna")
+            if urna.fechada:
+                raise UrnaFechada("Urna está fechada")
             schema = PessoaResponse.model_validate(pessoa)
             schema_urna = UrnaResponse.model_validate(urna)
             verificar_se_faz_parte_da_urna(schema, schema_urna)
             self.limitador.limpar(cc)
             return self._tokens(pessoa.id)
         self.limitador.registar_falha(cc)
-        raise CredenciaisInvalidas("Credencias Inválidas")
+        raise CredenciaisInvalidas("Credenciais Inválidas")
 
     def iniciar_sessao_admin(self, cc: str, password: str) -> TokenResponse:
         pessoa = self.repository.obter_por_cc(cc)
