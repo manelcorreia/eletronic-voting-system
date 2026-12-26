@@ -14,8 +14,8 @@ def adicionar_pessoa(_: AdminDep, pessoa: PessoaCreateComCargo, service: AuthSer
     return service.criar_pessoa(pessoa)
 
 @router.post("/login", response_model=TokenResponse, status_code=status.HTTP_200_OK)
-def iniciar_sessao(form: OAuthFormDep, urna_id: Annotated[int, Form()], service: AuthServiceDep) -> TokenResponse:
-    return service.iniciar_sessao(form.username, form.password, urna_id)
+def iniciar_sessao(form: OAuthFormDep, service: AuthServiceDep) -> TokenResponse:
+    return service.iniciar_sessao(form.username, form.password)
 
 @router.post("/login/admin", response_model=TokenResponse, status_code=status.HTTP_200_OK)
 def iniciar_sessao_admin(form: OAuthFormDep, service: AuthServiceDep) -> TokenResponse:
