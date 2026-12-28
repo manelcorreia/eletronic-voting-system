@@ -1,3 +1,4 @@
+from core.permissoes import exigir_cargo_admin, exigir_responsavel_admin_e_da_urna
 from src.core.exceptions import UrnaFechada, CandidaturaNaoEncontrada, JaVotou, PessoaNaoEncontrada, CandidaturaJaExiste
 from src.repositories.candidatura_repository import CandidaturaRepository
 from src.repositories.pessoa_repository import PessoaRepository
@@ -47,7 +48,8 @@ class CandidaturaService:
             self.session.rollback()
             raise
 
-    def ver_votos_totais_urna(self, urna_id: int) -> int:
+    def ver_votos_totais_urna(self, pessoa: PessoaResponse, urna_id: int) -> int:
+        exigir_responsavel_admin_e_da_urna(pessoa, urna_id)
         return self.repository.contar_votos_na_urna(urna_id)
 
     def ver_todas_candidaturas(self, pagina: int, tamanho: int) -> list[CandidaturaResponse]:
@@ -58,7 +60,8 @@ class CandidaturaService:
             schemas.append(CandidaturaResponse.model_validate(candidatura))
         return schemas
 
-    def obter_candidatura_por_urna_candidato(self, urna_id: int, candidato_id: int) -> CandidaturaResponse:
+    def obter_candidatura_por_urna_candidato(self, pessoa: PessoaResponse, urna_id: int, candidato_id: int) -> CandidaturaResponse:
+        exigir_responsavel_admin_e_da_urna(pessoa, urna_id)
         candidatura = self.repository.obter_candidatura_urna_candidato(urna_id, candidato_id)
         if candidatura is None:
             raise CandidaturaNaoEncontrada("Não existe esse candidato associado a esta urna")
@@ -76,10 +79,12 @@ class CandidaturaService:
             self.session.rollback()
             raise
 
-    def votos_por_partido_geral(self) -> dict[str, int]:
+    def votos_por_partido_geral(self, pessoa: PessoaResponse) -> dict[str, int]:
+        exigir_cargo_admin(pessoa)
         return self.repository.votos_por_partido()
 
-    def percentagem_votos_partido_geral(self) -> dict[str, float]:
+    def percentagem_votos_partido_geral(self, pessoa: PessoaResponse) -> dict[str, float]:
+        exigir_cargo_admin(pessoa)
         dicionario_final: dict[str, float] = {}
         dicionario = self.repository.votos_por_partido()
         total_votos = sum(dicionario.values())
