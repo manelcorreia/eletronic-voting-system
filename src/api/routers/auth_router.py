@@ -1,5 +1,5 @@
 from typing import Annotated
-from fastapi import APIRouter, status, Depends, Form
+from fastapi import APIRouter, status, Depends
 from fastapi.security import OAuth2PasswordRequestForm
 from src.api.dependencies import AuthServiceDep, CurrentUser, AdminDep
 from src.schemas.auth_schema import TokenResponse, RefreshRequest
@@ -26,9 +26,9 @@ def refresh(dados: RefreshRequest, service: AuthServiceDep) -> TokenResponse:
     return service.refresh(dados.refresh_token)
 
 @router.get("/me", response_model=PessoaResponse, status_code=status.HTTP_200_OK)
-def eu(pessoa: CurrentUser):
+def eu(pessoa: CurrentUser) -> PessoaResponse:
     return pessoa
 
-@router.post("/confirmacao_responsavel", response_model=bool, status_code=status.HTTP_200_OK)
-def confirmar_responsavel(form: OAuthFormDep, service: AuthServiceDep) -> bool:
-    return service.confirmar_responsavel(form.username, form.password)
+@router.post("/confirmacao_responsavel", response_model=TokenResponse, status_code=status.HTTP_200_OK)
+def iniciar_sessao_responsavel(form: OAuthFormDep, service: AuthServiceDep) -> TokenResponse:
+    return service.iniciar_sessao_responsavel(form.username, form.password)
