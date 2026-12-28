@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from sqlalchemy.orm import Session
 
-from core.exceptions import UrnaFechada
+from src.core.exceptions import UrnaFechada
 from src.core.config import ACCESS_TOKEN_MINUTES, REFRESH_TOKEN_DAYS
 from src.core.exceptions import PessoaJaRegistada, CredenciaisInvalidas, TokenInvalidoError, \
     UrnaNaoEncontrada, DemasiadasTentativas
@@ -65,11 +65,11 @@ class AuthService:
             raise CredenciaisInvalidas("Credenciais inválidas")
         return self._tokens(pessoa.id)
 
-    def confirmar_responsavel(self, cc: str, password: str) -> bool:
+    def iniciar_sessao_responsavel(self, cc: str, password: str) -> TokenResponse:
         pessoa = self.repository.obter_por_cc(cc)
         if pessoa is None or not verify_password(password, pessoa.password_hash) or pessoa.cargo != "responsavel":
             raise CredenciaisInvalidas("Credenciais inválidas")
-        return True
+        return self._tokens(pessoa.id)
 
     def refresh(self, refresh_token: str) -> TokenResponse:
         pessoa_id = ler_token(refresh_token, "refresh")
