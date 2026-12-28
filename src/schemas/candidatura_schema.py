@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.schemas.candidato_schema import CandidatoResponse
 from src.schemas.urna_schema import UrnaResponse
@@ -19,3 +19,6 @@ class CandidaturaComUrna(CandidaturaResponse):
 
 class CandidaturaComCandidato(CandidaturaResponse):
     candidato: CandidatoResponse
+
+class VotoCreate(BaseModel):
+    candidato_id: int = Field(gt=0)
