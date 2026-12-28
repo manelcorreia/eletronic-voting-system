@@ -16,8 +16,8 @@ class Pessoa(Base):
     votou: Mapped[bool] = mapped_column(default=False)
     cargo: Mapped[str] = mapped_column(String(20), default="pessoa", nullable=False)
 
-    urna: Mapped["Urna"] = relationship(back_populates="pessoas")
+    urna: Mapped["Urna | None"] = relationship(back_populates="pessoas")
 
     @property
-    def localidade(self) -> str:
-        return self.urna.localidade
+    def localidade(self) -> str | None:
+        return self.urna.localidade if self.urna else None
