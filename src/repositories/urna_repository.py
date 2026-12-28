@@ -9,7 +9,7 @@ class UrnaRepository:
     def __init__(self, session: Session):
         self.session = session
 
-    def adicionar_urna(self, localidade: str, regiao: str, fechada: bool = False) -> Urna:
+    def adicionar_urna(self, localidade: str, regiao: str, fechada: bool = True) -> Urna:
         model = Urna(localidade=localidade, regiao=regiao, fechada=fechada)
         self.session.add(model)
         return model
@@ -21,9 +21,15 @@ class UrnaRepository:
         comando = select(Urna).where(Urna.localidade == localidade)
         return self.session.scalars(comando).one_or_none()
 
-    def fechar_urna(self, urna_id: int):
+    def fechar_urna(self, urna_id: int) -> Urna:
         urna = self.obter_urna_por_id(urna_id)
         urna.fechada = True
+        return urna
+
+    def abrir_urna(self, urna_id: int) -> Urna:
+        urna = self.obter_urna_por_id(urna_id)
+        urna.fechada = False
+        return urna
 
     def listar_urnas(self, skip: int = 0, limit: int | None = None) -> list[Urna]:
         comando = select(Urna).order_by(Urna.localidade.desc()).offset(skip)
