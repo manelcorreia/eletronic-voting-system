@@ -1,4 +1,4 @@
-from core.permissoes import exigir_cargo_admin, exigir_responsavel_admin_e_da_urna
+from src.core.permissoes import exigir_cargo_admin, exigir_responsavel_admin_e_da_urna
 from src.core.exceptions import UrnaFechada, CandidaturaNaoEncontrada, JaVotou, PessoaNaoEncontrada, CandidaturaJaExiste
 from src.repositories.candidatura_repository import CandidaturaRepository
 from src.repositories.pessoa_repository import PessoaRepository
