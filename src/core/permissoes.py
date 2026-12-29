@@ -19,8 +19,8 @@ def exigir_cargo_admin_ou_responsavel(pessoa: PessoaResponse) -> None:
         raise PermissaoError("Não tem permissão para realizar esta ação")
 
 def exigir_responsavel_admin_e_da_urna(pessoa: PessoaResponse, urna_id: int) -> None:
-    if pessoa.cargo != "admin":
-        raise PermissaoError("Não tem permissão para realizar esta ação")
-
-    if pessoa.cargo != "responsavel" or pessoa.urna_id != urna_id:
-        raise PermissaoError("Não tem permissão para realizar esta ação")
+    if pessoa.cargo == "admin":
+        return
+    if pessoa.cargo == "responsavel" and pessoa.urna_id == urna_id:
+        return
+    raise PermissaoError("Não tem permissão para realizar esta ação")
