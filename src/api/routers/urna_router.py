@@ -63,10 +63,6 @@ def ver_votos_na_urna_partido_especifico(pessoa: AdminOuResponsavelDep, partido:
 def ver_percentagem_votos_partidos_na_urna(pessoa: AdminOuResponsavelDep, urna_id: int, service: UrnaServiceDep) -> dict:
     return service.percentagem_partido_urna(pessoa, urna_id)
 
-@router.get("/votos/{partido}/{regiao}", response_model=int, status_code=status.HTTP_200_OK)
-def ver_numero_votos_partido_especifico_numa_regiao(pessoa: AdminDep, partido: str, regiao: str, service: UrnaServiceDep) -> int:
-    return service.votos_partido_especifico_numa_regiao(pessoa, regiao, partido)
-
 @router.get("/votos/partidos/panorama_geral_regioes", response_model=list, status_code=status.HTTP_200_OK)
 def ver_panorama_geral_votos_partidos(
         pessoa: AdminDep,
@@ -95,3 +91,7 @@ def ver_numero_votos_partidos_numa_regiao(
         tamanho: Annotated[int, Query(ge=1, le=20)] = 10,
 ) -> list:
     return service.votos_partidos_numa_regiao(pessoa, regiao, pagina, tamanho)
+
+@router.get("/votos/{partido}/{regiao}", response_model=int, status_code=status.HTTP_200_OK)
+def ver_numero_votos_partido_especifico_numa_regiao(pessoa: AdminDep, partido: str, regiao: str, service: UrnaServiceDep) -> int:
+    return service.votos_partido_especifico_numa_regiao(pessoa, regiao, partido)
