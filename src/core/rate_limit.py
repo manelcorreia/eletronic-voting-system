@@ -9,7 +9,7 @@ class LimitadorTentativas:
         self._falhas: dict[str, deque[float]] = defaultdict(deque)
 
     def bloqueado(self, chave: str) -> bool:
-        limite = time.monotonic() + self.janela
+        limite = time.monotonic() - self.janela
         fila = self._falhas[chave]
         while fila and fila[0] < limite:
             fila.popleft()
