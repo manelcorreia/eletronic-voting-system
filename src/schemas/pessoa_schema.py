@@ -7,7 +7,7 @@ from pydantic import BaseModel, field_validator, Field, ConfigDict
 class PessoaBaseModel(BaseModel):
     nome: str = Field(min_length=3, max_length=120)
     cc: str = Field(min_length=8)
-    urna_id: int
+    urna_id: int | None = None
     votou: bool = Field(default=False)
 
     @field_validator('nome')
