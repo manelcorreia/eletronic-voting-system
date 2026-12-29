@@ -1,7 +1,7 @@
 from typing import Annotated
 from fastapi import APIRouter, Query, status
 
-from schemas.candidatura_schema import VotoCreate
+from src.schemas.candidatura_schema import VotoCreate
 from src.api.dependencies import CandidaturaServiceDep, AdminDep, AdminOuResponsavelDep, CurrentUser
 from src.schemas.candidatura_schema import CandidaturaResponse, CandidaturaCreate
 
