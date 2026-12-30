@@ -91,13 +91,17 @@ def token_de(client, session_factory):
     def _token(cc:str, password: str = "Segredo123#", cargo: str = "pessoa", urna_id: int = 1):
         with session_factory() as s:
             if s.get(Urna, urna_id) is None:
-                s.add(Urna(id=urna_id, localidade="talaide", regiao="cascais"))
+                s.add(Urna(id=urna_id, localidade="talaide", regiao="cascais", fechada=False))
             s.add(Pessoa(nome="Teste", cc=cc, password_hash=hash_password(password), cargo=cargo, urna_id=urna_id))
 
             s.commit()
 
-        login = {"username": cc, "password": password, "urna_id": urna_id}
-        resposta = client.post("/auth/login", data=login)
+        endpoint = {
+            "admin": "/auth/login/admin",
+            "responsavel": "/auth/confirmacao_responsavel",
+        }.get(cargo, "/auth/login")
+
+        resposta = client.post(endpoint, data={"username": cc, "password": password})
         assert resposta.status_code == 200, f"LOGIN {resposta.status_code}: {resposta.json()}"
         return {"Authorization": f"Bearer {resposta.json() ['access_token']}"}
     return _token
